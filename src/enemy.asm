@@ -510,3 +510,26 @@ DamageEnemy:
 	lw $t2, HP($t0)
 	li $v0, 0
 	jr $ra
+
+# Encontra o inimigo pelo ID
+#	- a0: ID
+#	- v0: endereco do inimigo, 0 se nao existe
+SearchEnemy:
+	la $t0, Enemies
+	lw $t1, AliveEnemies
+	li $t2, 0
+	SearchLoop:
+	beq $t2, $t1, SearchNone # id nao existe
+		lbu $t3, EnemyID($t0)
+		beq $t3, $a0, EnemyFound
+		addi, $t0, $t0, EnemySize
+		addi, $t2, $t2, 1
+	j SearchLoop
+
+	EnemyFound:
+	move $v0, $t0
+	jr $ra
+
+	SearchNone:
+	li $v0, 0
+	jr $ra
