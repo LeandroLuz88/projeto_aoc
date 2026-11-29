@@ -7,6 +7,7 @@
 .eqv TOWER_ICE     1
 .eqv TOWER_RIFLE   2
 .eqv TOWER_CANNON  3
+.eqv TOWER_PLAYER  4
 
 # Limites e estados
 .eqv MAX_TOWERS      32
@@ -30,7 +31,7 @@
 .eqv T_LEVEL         16
 .eqv T_COOLDOWN      20 # cooldown do tiro
 .eqv T_TIMER         24 # tempo pra construcao
-.eqv T_TARGET        28 # em quem ta mirando agora, se 0 nao tem alvo
+.eqv T_TARGET        28 # ID iniigo que ta mirando agora, se 0 nao tem alvo
 
 # Linha de TowerStats: 4 words = 16 bytes
 # Informacoes fundamentais dos tipos e level de cada torre
@@ -149,10 +150,12 @@ FindTowerAtNone:
 
 
 # Linha de TowerStats que vale para o tipo e o nivel atuais da torre
+#   ou os status do jogador quando eh torre
 # a0: endereco da torre
 # v0: endereco da linha (STAT_RANGE, STAT_DAMAGE, STAT_COOLDOWN, STAT_EFFECT)
 GetTowerStats:
     lw $t0, T_TYPE($a0)
+    beq $t0, TOWER_PLAYER, GetTowerStatsPlayer
     mul $t0, $t0, MAX_LEVEL     # primeira linha do tipo
     lw $t1, T_LEVEL($a0)
     add $t0, $t0, $t1
@@ -162,6 +165,9 @@ GetTowerStats:
     add $v0, $t1, $t0
     jr $ra
 
+GetTowerStatsPlayer:
+    la $v0, PlayerStats
+    jr $ra
 
 # a0: tipo da torre 
 # v0: 1 se iniciou a construcao, 0 se nao iniciou
