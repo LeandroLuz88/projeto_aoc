@@ -3,7 +3,7 @@
 .eqv Reservado 0
 .eqv EnemyX 1
 .eqv EnemyY 2
-.eqv Path 3
+.eqv EnemyPath 3
 .eqv HP 4
 .eqv Type 5
 .eqv SlowTime 6
@@ -15,7 +15,7 @@
 #	Reservado [0, 1]	(0)
 #	EnemyX [0, 224]		(1)
 #	EnemyY [0, 224]		(2)
-#	Path [0, 255]		(3)
+#	EnemyPath [0, 255]		(3)
 #	HP [0, 255]		(4)
 #	Type [0, 3]		(5)
 #	SlowTime [0, 255]	(6)
@@ -100,7 +100,7 @@ SpawnEnemy:
 	li $t4, 16
 	sb $t4, 2($t2)		# Y
 	li $t4, 0
-	sb $t4, 3($t2) 		# Path
+	sb $t4, 3($t2) 		# EnemyPath
 	lbu $t4, 1($t3)
 	sb $t4, 4($t2)		# HP
 	sb $a0, 5($t2)		# Type
@@ -154,7 +154,7 @@ UpdateEnemies:
 		
 		lbu $t8, 3($s2)		# Carrega ponto do caminho
 		sll $t8, $t8, 1		# ponto * 2
-		la $t5, Path
+		la $t5, EnemyPath
 		add $t8, $t8, $t5
 		lbu $s5, 0($t8)		# TargetX
 		lbu $s6, 1($t8)		# TargetY
@@ -230,7 +230,7 @@ UpdateEnemies:
 		bne $t8, $s5, UEBranch	# Pule se X != TargetX
 		bne $t9, $s6, UEBranch	# Pule se Y != TergetY
 		
-		# Incrementa o path do inimigo
+		# Incrementa o Enemypath do inimigo
 		lbu $t6, 3($s2)
 		addi $t6, $t6, 1
 		sb $t6, 3($s2)
@@ -506,8 +506,8 @@ DamageEnemy:
 	jr $ra
 
 
-	EnemyAlive
-	lw $t2, HP($t0)
+	EnemyAlive:
+	sb $t2, HP($t0)
 	li $v0, 0
 	jr $ra
 
@@ -522,7 +522,7 @@ SearchEnemy:
 	beq $t2, $t1, SearchNone # id nao existe
 		lbu $t3, EnemyID($t0)
 		beq $t3, $a0, EnemyFound
-		addi, $t0, $t0, EnemySize
+		addi, $t0, $t0, ENEMY_SIZE
 		addi, $t2, $t2, 1
 	j SearchLoop
 
