@@ -54,25 +54,26 @@
 
 # Uma linha por tipo e nivel, na ordem: simples 1-3, gelo 1-3, rifle 1-3, canhao 1-3
 # Endereco da linha = TowerStats + (tipo * MAX_LEVEL + nivel - 1) * STAT_SIZE
+# Alcance em unidades: R tiles equivale a R * 16 + 8
 # VALORES PROVISORIOS: o balanceamento e so mexer nesta tabela.
 #       alcance (tiles), dano, cadencia (frames), efeito
 TowerStats:
     # simples
-    .word 3,  10,  40, 0
-    .word 3,  15,  32, 0
-    .word 4,  22,  26, 0
+    .word 56,  10,  40, 0
+    .word 56,  15,  32, 0
+    .word 72,  22,  26, 0
     # gelo (efeito = duracao da lentidao, em frames)
-    .word 2,   3,  50, 60
-    .word 2,   5,  40, 90
-    .word 3,   8,  32, 120
+    .word 40,   3,  50, 60
+    .word 40,   5,  40, 90
+    .word 56,   8,  32, 120
     # rifle (cobre o mapa inteiro)
-    .word 99, 25, 120, 0
-    .word 99, 38,  96, 0
-    .word 99, 50,  76, 0
+    .word 255, 25, 120, 0
+    .word 255, 38,  96, 0
+    .word 255, 50,  76, 0
     # canhao (efeito = raio da explosao, em tiles)
-    .word 2,  15, 100, 1
-    .word 2,  22,  80, 1
-    .word 3,  30,  64, 2
+    .word 40,  15, 100, 1
+    .word 40,  22,  80, 1
+    .word 56,  30,  64, 2
 
 TowerSprites:
     .word TowerSimple, TowerIce, TowerRifle, TowerCannon
