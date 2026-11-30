@@ -50,3 +50,4 @@ Exit:
 .include "enemy.asm"
 .include "map.asm"
 .include "player_tower.asm"
+.include "tower_combat.asm"
