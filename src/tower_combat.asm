@@ -88,3 +88,75 @@ FindMostAdvancedEnd:
     lw $s5, 24($sp)
     addi $sp, $sp, 28
     jr $ra
+
+
+# Atualiza o combate de uma torre ativa. Chamar uma vez por frame.
+# Conta o cooldown e, quando zerado, tenta atacar.
+#	a0: endereco da torre
+TowerCombatUpdate:
+    lw $t0, T_COOLDOWN($a0)
+    blez $t0, TowerAttack       # pronta: desvia sem alterar ra, TowerAttack retorna ao chamador
+    addi $t0, $t0, -1
+    sw $t0, T_COOLDOWN($a0)
+    jr $ra
+
+
+# Mantem o alvo ate ele morrer ou sair do alcance; se nao tem alvo, escolhe o
+# mais avancado no alcance. So reinicia o cooldown se de fato atacou.
+#	a0: endereco da torre
+TowerAttack:
+    addi $sp, $sp, -16
+    sw $ra, 0($sp)
+    sw $s0, 4($sp)
+    sw $s1, 8($sp)
+    sw $s2, 12($sp)
+
+    move $s0, $a0               # torre
+    jal GetTowerStats
+    move $s2, $v0               # linha de atributos (TowerStats ou PlayerStats)
+
+    # Verifica se o alvo ainda existe ou ta no alcance
+    lw $a0, T_TARGET($s0)
+    beq $a0, $zero, TowerAttackFind
+    jal SearchEnemy
+    beq $v0, $zero, TowerAttackFind
+    move $s1, $v0
+    move $a0, $s0
+    move $a1, $s1
+    lw $a2, STAT_RANGE($s2)
+    jal EnemyInRange
+    bne $v0, $zero, TowerAttackHit
+
+TowerAttackFind:
+    move $a0, $s0
+    lw $a1, STAT_RANGE($s2)
+    jal FindMostAdvancedEnemy
+    move $s1, $v0
+    beq $s1, $zero, TowerAttackNoTarget
+    lbu $t0, EnemyID($s1)
+    sw $t0, T_TARGET($s0)       # trava no novo alvo
+
+TowerAttackHit:
+    la $t0, Enemies
+    sub $a0, $s1, $t0
+    srl $a0, $a0, 3             # indice = (endereco - Enemies) / 8
+    lw $a1, STAT_DAMAGE($s2)
+    jal DamageEnemy
+    beq $v0, $zero, TowerAttackCooldown
+    sw $zero, T_TARGET($s0)     # alvo morreu
+
+TowerAttackCooldown:
+    lw $t0, STAT_COOLDOWN($s2)
+    sw $t0, T_COOLDOWN($s0)
+    j TowerAttackEnd
+
+TowerAttackNoTarget:
+    sw $zero, T_TARGET($s0)
+
+TowerAttackEnd:
+    lw $ra, 0($sp)
+    lw $s0, 4($sp)
+    lw $s1, 8($sp)
+    lw $s2, 12($sp)
+    addi $sp, $sp, 16
+    jr $ra
