@@ -18,6 +18,12 @@ PlayerSpeed: .word 6 # da pra deixar em 2 ou 3
 # Indica de ha movimento ou nao, 0 == parado, 1 == movimentando
 Moving: .word 0
 
+# 0 == jogador normal, 1 == modo torre
+PlayerMode: .word 0
+
+# Spride usado pelo RenderPlayer. Muda ao entrar no modo Torre
+PlayerSprite: .word PlayerSprite
+
 .text
 
 ReadInput:

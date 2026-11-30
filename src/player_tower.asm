@@ -29,6 +29,16 @@ PlayerStatValues:
 PlayerStats:
     .word 40, 14, 34, 0
 
+# Torre do jogador, no layout de Tower
+# T_LEVEL nao e usado: os niveis ficam em PlayerStatLevels.
+#       estado, tileX, tileY, tipo, nivel, cooldown, timer, alvo
+PlayerTower:
+    .word STATE_ACTIVE, 0, 0, TOWER_PLAYER, 1, 0, 0, 0
+
+# Sprite do jogador em modo torre
+PlayerTowerSprite: .word PlayerTowerMode
+
+
 
 .text
 
