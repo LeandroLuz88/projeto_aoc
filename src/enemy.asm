@@ -154,7 +154,7 @@ UpdateEnemies:
 		
 		lbu $t8, 3($s2)		# Carrega ponto do caminho
 		sll $t8, $t8, 1		# ponto * 2
-		la $t5, EnemyPath
+		la $t5, Path
 		add $t8, $t8, $t5
 		lbu $s5, 0($t8)		# TargetX
 		lbu $s6, 1($t8)		# TargetY
