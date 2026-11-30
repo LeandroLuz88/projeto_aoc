@@ -29,4 +29,43 @@ PlayerStatValues:
 PlayerStats:
     .word 40, 14, 34, 0
 
+
 .text
+
+
+# Sobe um nivel de um atributo do jogador e atualiza PlayerStats.
+#	a0: atributo (PlayerRange, PlayerDamage ou PlayerCooldown)
+#	v0: 1 se subiu, 0 se o atributo ja estava no nivel maximo
+UpgradePlayerStat:
+    sll $t0, $a0, 2             # atributo * 4
+    la $t1, PlayerStatLevels
+    add $t1, $t1, $t0
+    lw $t2, 0($t1)              # nivel atual do atributo
+    beq $t2, MAX_LEVEL, UpgradePlayerStatFail
+
+    # Parte de economia quando tiver
+    # Se nao tem dinheiro, falha, senao upa
+
+    addi $t2, $t2, 1
+    sw $t2, 0($t1)
+
+    # novo valor = PlayerStatValues[atributo * MAX_LEVEL + nivel - 1]
+    mul $t3, $a0, MAX_LEVEL
+    add $t3, $t3, $t2
+    addi $t3, $t3, -1
+    sll $t3, $t3, 2
+    la $t4, PlayerStatValues
+    add $t4, $t4, $t3
+    lw $t4, 0($t4)
+
+    # o campo do atributo em PlayerStats fica em atributo * 4
+    la $t5, PlayerStats
+    add $t5, $t5, $t0
+    sw $t4, 0($t5)
+
+    li $v0, 1
+    jr $ra
+
+UpgradePlayerStatFail:
+    li $v0, 0
+    jr $ra
