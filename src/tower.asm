@@ -384,6 +384,9 @@ UpdateTowersLoop:
     beq $s1, MAX_TOWERS, UpdateTowersEnd
     lw $t0, T_STATE($s0)
     beq $t0, STATE_BUILDING, UpdateTowerBuilding
+    bne $t0, STATE_ACTIVE, UpdateTowerNext
+    move $a0, $s0
+    jal TowerCombatUpdate
     j UpdateTowerNext
 
 UpdateTowerBuilding:
