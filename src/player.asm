@@ -22,7 +22,7 @@ Moving: .word 0
 PlayerMode: .word 0
 
 # Spride usado pelo RenderPlayer. Muda ao entrar no modo Torre
-PlayerSprite: .word PlayerSprite
+PlayerSprite: .word Player
 
 .text
 
