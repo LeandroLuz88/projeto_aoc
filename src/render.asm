@@ -154,6 +154,7 @@ BackgroundColor:
 	andi $t1, $a1, 15	# y mod 16
 	sll $t1, $t1, 4		# (y mod 16) * 16 = inicio da linha no sprite
 	add $t0, $t0, $t1	# indice do ponto no sprite
+	move $t6, $t0		# offset do pixel, usado pelo fallback de grama
 	add $t0, $t0, $t2
 	lbu $t0, 0($t0)		# indice da cor
 
