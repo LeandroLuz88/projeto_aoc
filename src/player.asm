@@ -1,3 +1,13 @@
+
+# Limites do mapa
+.eqv TOP_LIMIT		0
+.eqv BOTTOM_LIMIT	224
+.eqv LEFT_LIMIT		0
+.eqv RIGHT_LIMIT	224
+
+
+
+
 .data
 
 # Posicao inicial do jogador em unidades do bitmap
@@ -74,7 +84,7 @@ MoveUp:
 	lw $t1, 0($t0)
 	
 	# Se for sair do mapa
-	blez $t1, InputDone
+	ble $t1, TOP_LIMIT, InputDone
 	
 	addi $t1, $t1, -16	# destino: 1 tile acima
 	
@@ -86,7 +96,7 @@ MoveLeft:
 	lw $t1, 0($t0)
 	
 	# Se for sair do mapa
-	blez $t1, InputDone
+	ble $t1, LEFT_LIMIT, InputDone
 	
 	addi $t1, $t1, -16	# destino: 1 tile a esquerda
 	
@@ -98,9 +108,7 @@ MoveDown:
 	lw $t1, 0($t0)
 	
 	# Se for sair do mapa
-	li $t2, 224		# 14 * 16
-	slt $t2, $t1, $t2
-	beq $t2, $zero, InputDone
+	bge $t1, BOTTOM_LIMIT, InputDone
 	
 	addi $t1, $t1, 16	# destino: 1 tile abaixo
 	
@@ -111,10 +119,8 @@ MoveRight:
 	la $t0, PlayerX
 	lw $t1, 0($t0)
 	
-	# Se for sair do mapa
-	li $t2, 224		# 14 * 16
-	slt $t2, $t1, $t2
-	beq $t2, $zero, InputDone
+	# Se for sair do mapa	
+	bge $t1, RIGHT_LIMIT, InputDone
 	
 	addi $t1, $t1, 16	# destino: 1 tile a direita
 	
@@ -266,3 +272,6 @@ RenderPlayer:
 	addi $sp, $sp, 4
 	
 	jr $ra
+	
+# Verifica se 
+#CheckPath

@@ -16,7 +16,7 @@ main:
 		jal UpdateEnemies
 		
 		li $v0, 32
-		li $a0, 16	# 30 ps de atraso a cada loop
+		li $a0, 16	# ~ 60 fps
 		syscall
 	j GameLoop
 	

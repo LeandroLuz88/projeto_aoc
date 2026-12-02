@@ -187,7 +187,7 @@ GetTileAddress:
 	jr $ra
 	
 	
-# Funcao que retorna o endereco na memoria de uma posicao em unidades
+# Funcao que retorna o endereco na memoria de uma posicao em unidades do mapa do jogo
 # 	a0: Posicao x em unidades
 #	a1: Posicao y em unidades
 #	v0: Endereco da unidade
@@ -202,7 +202,7 @@ GetUnitAddress:
 	jr $ra
 	
 
-# Funcao que retorna o endereco na memoria de uma posicao em unidades
+# Funcao que retorna o endereco na memoria de uma posicao em unidades do bitmap
 # 	a0: Posicao x em unidades
 #	a1: Posicao y em unidades
 #	v0: Endereco da unidade
