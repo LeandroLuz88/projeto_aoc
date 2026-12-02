@@ -50,7 +50,14 @@ EnemySpriteType:
 	
 	
 
+
+
 .text
+
+# Funcoes que utilizam registradores do tipo s:
+#	- UpdateEnemies
+#	- EraseAllEnemies
+#	- EraseEnemy
 
 # Inicializa o vetor de inimigos
 InitEnemies:
@@ -233,7 +240,7 @@ UpdateEnemies:
 		bne $t8, $s5, UEBranch	# Pule se X != TargetX
 		bne $t9, $s6, UEBranch	# Pule se Y != TergetY
 		
-		# Incrementa o EnemyPath do inimigo
+		# Incrementa o E_PATH do inimigo
 		lbu $t6, E_PATH($s2)
 		addi $t6, $t6, 1
 		sb $t6, E_PATH($s2)

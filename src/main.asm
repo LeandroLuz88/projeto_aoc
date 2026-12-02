@@ -1,6 +1,3 @@
-# Os comentarios sao opcionais e servem
-# apenas para testar a geracao de inimigos
-
 .data
 
 .text
@@ -18,8 +15,6 @@ main:
 
 	
 	GameLoop:
-		addi $s7, $s7, -1
-	
 		jal ReadInput
 		jal UpdatePlayer
 		jal UpdateTowers
