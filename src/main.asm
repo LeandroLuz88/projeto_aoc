@@ -9,7 +9,9 @@
 main:
 	jal InitGame
 	jal InitEnemies
-	# li $a0, 0
+	jal InitGameLayout
+
+	li $a0, 0
 	jal SpawnEnemy
 	
 	li $s7, 100
@@ -52,3 +54,4 @@ Exit:
 .include "map.asm"
 .include "player_tower.asm"
 .include "tower_combat.asm"
+.include "game.asm"

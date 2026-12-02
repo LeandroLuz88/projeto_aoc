@@ -84,7 +84,7 @@ TowerSprites:
 Towers: .space 1024
 
 # O sistema de hordas deve deixar 1 entre hordas e 0 durante uma horda.
-BuildingEnabled: .word 0
+BuildingEnabled: .word 1
 
 # Ultima posicao do jogador para a qual as torres vizinhas foram redesenhadas
 LastRedrawX: .word 112

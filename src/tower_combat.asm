@@ -1,7 +1,7 @@
 # Combate das torres: alcance, escolha de alvo e ataque.
 # Serve para qualquer struct com o layout de Tower (inclusive PlayerTower).
-# Depende de tower.asm (T_*, status*) e enemy.asm (EnemyX, EnemyY, EnemyPath,
-# EnemyID, ENEMY_SIZE, Enemies, AliveEnemies).
+# Depende de tower.asm (T_*, status*) e enemy.asm (E_X, E_Y, E_PATH,
+# E_ID, ENEMY_SIZE, Enemies, AliveEnemies).
 
 .text
 
@@ -13,7 +13,7 @@
 #	a2: alcance R, em unidades
 #	v0: 1 se esta no alcance, 0 se nao
 EnemyInRange:
-    lbu $t0, EnemyX($a1)
+    lbu $t0, E_X($a1)
     lw $t1, T_TILEX($a0)
     sll $t1, $t1, 4             # tile X da torre -> unidade
     sub $t0, $t0, $t1
@@ -21,7 +21,7 @@ EnemyInRange:
     slt $t2, $a2, $t0           # 1 se alcance < |dx|
     bne $t2, $zero, EnemyInRangeNo
 
-    lbu $t0, EnemyY($a1)
+    lbu $t0, E_Y($a1)
     lw $t1, T_TILEY($a0)
     sll $t1, $t1, 4             # tile Y da torre -> unidade
     sub $t0, $t0, $t1
@@ -38,7 +38,7 @@ EnemyInRangeNo:
 
 
 # Entre os inimigos no alcance, o mais avancado no caminho.
-# Maior EnemyPath vence. Em empate fica o de menor indice (nasceu antes).
+# Maior E_PATH vence. Em empate fica o de menor indice (nasceu antes).
 #	a0: endereco da torre
 #	a1: alcance R, em unidades
 #	v0: endereco do inimigo, ou 0 se nao houver
@@ -57,7 +57,7 @@ FindMostAdvancedEnemy:
     la $s0, Enemies             # inimigo atual
     lw $s1, AliveEnemies        # quantos faltam verificar
     li $s2, 0                   # melhor candidato (endereco)
-    li $s3, -1                  # EnemyPath do melhor candidato
+    li $s3, -1                  # E_PATH do melhor candidato
 
 FindMostAdvancedLoop:
     beq $s1, $zero, FindMostAdvancedEnd
@@ -66,7 +66,7 @@ FindMostAdvancedLoop:
     move $a2, $s5
     jal EnemyInRange
     beq $v0, $zero, FindMostAdvancedNext
-    lbu $t0, EnemyPath($s0)
+    lbu $t0, E_PATH($s0)
     slt $t1, $s3, $t0           # 1 se melhor < atual
     beq $t1, $zero, FindMostAdvancedNext
     move $s3, $t0
@@ -133,7 +133,7 @@ TowerAttackFind:
     jal FindMostAdvancedEnemy
     move $s1, $v0
     beq $s1, $zero, TowerAttackNoTarget
-    lbu $t0, EnemyID($s1)
+    lbu $t0, E_ID($s1)
     sw $t0, T_TARGET($s0)       # trava no novo alvo
 
 TowerAttackHit:
