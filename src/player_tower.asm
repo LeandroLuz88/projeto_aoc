@@ -162,3 +162,19 @@ TogglePlayerModeEnd:
     lw $s1, 8($sp)
     addi $sp, $sp, 12
     jr $ra
+
+# Atualiza o jogador em modo torre
+# Chamar uma vez por frame no GameLoop
+UpdatePlayerTower:
+    lw $t0, PlayerMode
+    beqz $t0, UpdatePlayerTowerEnd
+
+    # A horda acabou: sai do modo torre (j, para ExitPlayerTower retornar ao GameLoop)
+    lw $t0, BuildingEnabled
+    bnez $t0, ExitPlayerTower
+
+    la $a0, PlayerTower
+    j TowerCombatUpdate         # conta cooldown e ataca, retorna ao GameLoop
+
+UpdatePlayerTowerEnd:
+    jr $ra
