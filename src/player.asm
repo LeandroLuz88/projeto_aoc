@@ -87,6 +87,13 @@ MoveUp:
 	jal CheckTileAhead
 	
 	beqz $v0, InputDone
+	beq $v0, 1, MoveUpOneTile
+	
+	li $a0, 0
+	li $a1, -32
+	j TeleportPlayer
+	
+	MoveUpOneTile:
 	
 	addi $t5, $t5, -16	# destino: 1 tile acima
 	
@@ -101,6 +108,13 @@ MoveLeft:
 	jal CheckTileAhead
 	
 	beqz $v0, InputDone
+	beq $v0, 1, MoveLeftOneTile
+	
+	li $a0, -32
+	li $a1, 0
+	j TeleportPlayer
+	
+	MoveLeftOneTile:
 	
 	addi $t5, $t5, -16	# destino: 1 tile a esquerda
 	
@@ -115,6 +129,13 @@ MoveDown:
 	jal CheckTileAhead
 	
 	beqz $v0, InputDone
+	beq $v0, 1, MoveDownOneTile
+	
+	li $a0, 0
+	li $a1, 32
+	j TeleportPlayer
+	
+	MoveDownOneTile:
 	
 	addi $t5, $t5, 16	# destino: 1 tile abaixo
 	
@@ -129,6 +150,13 @@ MoveRight:
 	jal CheckTileAhead
 	
 	beqz $v0, InputDone
+	beq $v0, 1, MoveRightOneTile
+	
+	li $a0, 32
+	li $a1, 0
+	j TeleportPlayer
+	
+	MoveRightOneTile:
 	 
 	addi $t5, $t5, 16	# destino: 1 tile a direita
 	
@@ -142,6 +170,22 @@ StartMove:
 	sw $t1, 0($t0)
 	j InputDone
 
+# Teletransporta o player dx unidade no eixo x e dy unidade no eixo y
+#	a0: dx
+#	a1: dy
+TeleportPlayer:
+	lw $t0, PlayerX
+	add $t0, $t0, $a0
+	sw $t0, PlayerX
+	sw $t0, TargetUnitX
+	
+	lw $t0, PlayerY	
+	add $t0, $t0, $a1
+	sw $t0, PlayerY
+	sw $t0, TargetUnitY
+	
+	j InputDone
+	
 
 # Aproxima um valor do seu destino, sem passar dele
 #	a0: Valor atual
@@ -367,4 +411,4 @@ CheckTileAhead:
 	addi $sp, $sp, 4
 	jr $ra
 	
-	
+
