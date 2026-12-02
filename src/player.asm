@@ -41,7 +41,14 @@ ReadInput:
 	beq $t1, $zero, InputDone
 	
 	lw $t1, 4($t0)
-	
+
+	# t == modo torre // ASCII 116
+	li $t0, 116
+	bne $t1, $t0, NotPlayerTower
+	jal TogglePlayerMode
+	j InputDone
+	NotPlayerTower:
+
 	# 1, 2, 3 e 4 constroem simples, gelo, rifle e canhao
     # ASCII de '1' eh 49
     addi $t0, $t1, -49
@@ -52,6 +59,10 @@ ReadInput:
     j InputDone
 
 	NotBuild:
+
+	# Se o player ta modo torre, ele nao anda
+	lw $t0, PlayerMode
+	bnez $t0, InputDone
 
 	# w
 	li $t0, 119

@@ -79,3 +79,86 @@ UpgradePlayerStat:
 UpgradePlayerStatFail:
     li $v0, 0
     jr $ra
+
+
+# Redesenha o jogador agora, com o sprite atual de PlayerSprite
+# O sprite so pinta fundo nos pixels transparentes, entao cobre o anterior
+DrawPlayerNow:
+    addi $sp, $sp, -4
+    sw $ra, 0($sp)
+
+    lw $a0, PlayerX
+    lw $a1, PlayerY
+    lw $a2, PlayerSprite
+    jal DrawSpriteOnBackground
+
+    lw $ra, 0($sp)
+    addi $sp, $sp, 4
+    jr $ra
+
+
+# Volta ao jogador normal, sempre permitido 
+ExitPlayerTower:
+    addi $sp, $sp, -4
+    sw $ra, 0($sp)
+
+    sw $zero, PlayerMode
+    la $t0, Player
+    sw $t0, PlayerSprite
+    jal DrawPlayerNow
+
+    lw $ra, 0($sp)
+    addi $sp, $sp, 4
+    jr $ra
+
+
+# Alterna entre jogador e torre
+# Para entrar: precisa estar em uma horda (BuildingEnabled == 0) e em tile de grama
+TogglePlayerMode:
+    addi $sp, $sp, -12
+    sw $ra, 0($sp)
+    sw $s0, 4($sp)
+    sw $s1, 8($sp)
+
+    lw $t0, PlayerMode
+    bne $t0, $zero, TogglePlayerModeOff
+
+    # Entre hordas nao pode virar torre
+    lw $t0, BuildingEnabled
+    bne $t0, $zero, TogglePlayerModeEnd
+
+    # Tile do jogador (ele esta parado, entao PlayerX/Y sao multiplos de 16)
+    lw $t0, PlayerX
+    srl $s0, $t0, 4
+    lw $t0, PlayerY
+    srl $s1, $t0, 4
+
+    # So em grama
+    move $a0, $s0
+    move $a1, $s1
+    jal MapTileAddress
+    lbu $t0, 0($v0)
+    bne $t0, $zero, TogglePlayerModeEnd
+
+    # Posiciona a torre e liga o modo. O cooldown nao e zerado
+    la $t1, PlayerTower
+    sw $s0, T_TILEX($t1)
+    sw $s1, T_TILEY($t1)
+    sw $zero, T_TARGET($t1)
+
+    li $t0, 1
+    sw $t0, PlayerMode
+    lw $t0, PlayerTowerSprite
+    sw $t0, PlayerSprite
+    jal DrawPlayerNow
+    j TogglePlayerModeEnd
+
+TogglePlayerModeOff:
+    jal ExitPlayerTower
+
+TogglePlayerModeEnd:
+    lw $ra, 0($sp)
+    lw $s0, 4($sp)
+    lw $s1, 8($sp)
+    addi $sp, $sp, 12
+    jr $ra
