@@ -1,9 +1,9 @@
 
 # Limites do mapa
 .eqv TOP_LIMIT		0
-.eqv BOTTOM_LIMIT	224
+.eqv BOTTOM_LIMIT	224	# 14 * 16
 .eqv LEFT_LIMIT		0
-.eqv RIGHT_LIMIT	224
+.eqv RIGHT_LIMIT	224	# 14 * 16
 
 
 
@@ -80,52 +80,60 @@ ReadInput:
 	
 	jr $ra
 MoveUp:
-	la $t0, PlayerY
-	lw $t1, 0($t0)
+	lw $t5, PlayerY
+
+	li $a0, 0
+	li $a1, -16
+	jal CheckTileAhead
 	
-	# Se for sair do mapa
-	ble $t1, TOP_LIMIT, InputDone
+	beqz $v0, InputDone
 	
-	addi $t1, $t1, -16	# destino: 1 tile acima
+	addi $t5, $t5, -16	# destino: 1 tile acima
 	
 	la $t0, TargetUnitY
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
 MoveLeft:
-	la $t0, PlayerX
-	lw $t1, 0($t0)
+	lw $t5, PlayerX
 	
-	# Se for sair do mapa
-	ble $t1, LEFT_LIMIT, InputDone
+	li $a0, -16
+	li $a1, 0
+	jal CheckTileAhead
 	
-	addi $t1, $t1, -16	# destino: 1 tile a esquerda
+	beqz $v0, InputDone
+	
+	addi $t5, $t5, -16	# destino: 1 tile a esquerda
 	
 	la $t0, TargetUnitX
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
 MoveDown:
-	la $t0, PlayerY
-	lw $t1, 0($t0)
+	lw $t5, PlayerY
+
+	li $a0, 0
+	li $a1, 16
+	jal CheckTileAhead
 	
-	# Se for sair do mapa
-	bge $t1, BOTTOM_LIMIT, InputDone
+	beqz $v0, InputDone
 	
-	addi $t1, $t1, 16	# destino: 1 tile abaixo
+	addi $t5, $t5, 16	# destino: 1 tile abaixo
 	
 	la $t0, TargetUnitY
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
-MoveRight:
-	la $t0, PlayerX
-	lw $t1, 0($t0)
+MoveRight: 
+	lw $t5, PlayerX
 	
-	# Se for sair do mapa	
-	bge $t1, RIGHT_LIMIT, InputDone
+	li $a0, 16
+	li $a1, 0
+	jal CheckTileAhead
 	
-	addi $t1, $t1, 16	# destino: 1 tile a direita
+	beqz $v0, InputDone
+	 
+	addi $t5, $t5, 16	# destino: 1 tile a direita
 	
 	la $t0, TargetUnitX
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
 	
 StartMove:
@@ -272,6 +280,91 @@ RenderPlayer:
 	addi $sp, $sp, 4
 	
 	jr $ra
+
 	
-# Verifica se 
-#CheckPath
+# Verifica o tile seguinte e se eh possivel se mover para ele
+#	a0: variacao de x (-16, 0 ou 16)
+#	a1: variacao de y (-16, 0 ou 16)
+#	v0:
+#		0: nao pode se mover (se for o limite do mapa ou se for terra seguida de limite)
+#		1: pode mover 1 tile (se nao for terra e estiver no limite)
+#		2: pode mover 2 tiles (se for terra e puder e o seguinte nao for terra)
+# obs: usa registradores t0 a t4
+CheckTileAhead:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, PlayerX
+	lw $t1, PlayerY
+	move $t2, $a0
+	move $t3, $a1
+	
+	add $t0, $t0, $t2
+	add $t1, $t1, $t3
+
+	# 1) Verifica se a nova posicao esta dentro dos limites do mapa
+	li $t4, LEFT_LIMIT
+	slt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, RIGHT_LIMIT
+	sgt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, TOP_LIMIT
+	slt $t4, $t1, $t4
+	bnez $t4, CantMove
+	li $t4, BOTTOM_LIMIT
+	sgt $t4, $t1, $t4
+	bnez $t4, CantMove
+	
+	# 2) Verifica se a nova posicao eh terra
+	move $a0, $t0
+	move $a1, $t1
+	jal GetTileType
+	bne $v0, 1, CanMoveOneTile	# se nao for terra, pode pular 1 tile
+	
+	# Ponto seguinte ao tile de terra
+	add $t0, $t0, $t2
+	add $t1, $t1, $t3
+	
+	# 3) Verifica se a posicao apos a terra esta dentro dos limites
+	li $t4, LEFT_LIMIT
+	slt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, RIGHT_LIMIT
+	sgt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, TOP_LIMIT
+	slt $t4, $t1, $t4
+	bnez $t4, CantMove
+	li $t4, BOTTOM_LIMIT
+	sgt $t4, $t1, $t4
+	bnez $t4, CantMove
+	
+	# 4) Verifica se o tile apos a terra eh terra tambem
+	move $a0, $t0
+	move $a1, $t1
+	jal GetTileType
+	bne $v0, 1, CanMoveTwoTiles
+	
+	j CantMove	# O tile seguinte a terra eh terra tambem
+	
+
+	CantMove:
+	li $v0, 0
+	j CTAExit
+	
+	CanMoveOneTile:
+	li $v0, 1
+	j CTAExit
+	
+	CanMoveTwoTiles:
+	li $v0, 2
+	j CTAExit
+	
+	
+	CTAExit:	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+	

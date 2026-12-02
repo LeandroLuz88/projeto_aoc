@@ -252,6 +252,7 @@ BackgroundColor:
     la $t2, Grass
     add $t0, $t6, $t2
     lbu $t0, 0($t0)
+
 	
 BackgroundHasColor:
 	sll $t0, $t0, 2		# indice * 4
