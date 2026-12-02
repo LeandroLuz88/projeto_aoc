@@ -28,6 +28,8 @@
 .eqv COINS_DISPLAY_Y	30
 
 
+
+
 .data
 
 # Fonte de caracteres, de A a Z e 0 a 9.
@@ -85,6 +87,8 @@ Text_RIFLE:	.asciiz "3-RIFLE"
 Text_CANHAO:	.asciiz "4-CANHAO"
 
 StringBuffer:	.space 11	# Buffer de string que suporta 10 caracteres + 1 terminador
+
+
 
 
 .text
@@ -201,7 +205,7 @@ GetUnitAddress:
 	
 	jr $ra
 	
-
+	
 # Funcao que retorna o endereco na memoria de uma posicao em unidades
 # 	a0: Posicao x em unidades
 #	a1: Posicao y em unidades
@@ -243,6 +247,7 @@ BackgroundColor:
 	andi $t1, $a1, 15	# y mod 16
 	sll $t1, $t1, 4		# (y mod 16) * 16 = inicio da linha no sprite
 	add $t0, $t0, $t1	# indice do ponto no sprite
+	move $t6, $t0		# offset do pixel, usado pelo fallback de grama
 	add $t0, $t0, $t2
 	lbu $t0, 0($t0)		# indice da cor
 
@@ -259,6 +264,271 @@ BackgroundHasColor:
 	add $t0, $t0, $t1
 	lw $v0, 0($t0)		# cor
 	
+	jr $ra
+	
+	
+# Desenha um retangulo de uma determinada cor na interface
+# 	a0: Posicao x em unidades do bitmap
+#	a1: Posicao y em unidades do bitmap
+#	a2: Largura
+#	a3: Altura
+#	t0: cor (0xRRGGBB)
+DrawRectangle:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	jal GetBitmapUnitAddress	# os atributos ja estao nos registradores
+	
+	move $t1, $v0
+	move $t2, $zero
+	move $t3, $zero
+	
+	li $t4, Y_JUMP
+	sll $t5, $a2, 2
+	sub $t4, $t4, $t5	# salto para a linha seguinte
+	
+	DRecRow:
+	beq $t3, $a3, DRecRowExit
+		DRecCol:
+		beq $t2, $a2, DRecColExit
+			sw $t0, 0($t1)		# pinta
+			addi $t1, $t1, 4	# desloca para a proxima coluna
+		addi $t2, $t2, 1
+		j DRecCol
+		DRecColExit:
+	add $t1, $t1, $t4	# desloca para a proxima linha
+	move $t2, $zero
+	addi $t3, $t3 1
+	j DRecRow
+	DRecRowExit:
+	
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+
+	jr $ra
+	
+
+# Desenha um caractere no bitmap
+#	a0: Posicao x em unidades do bitmap
+#	a1: Posicao y em unidades do bitmap
+#	a2: Codigo ascii. Apenas letras MAIUSCULAS ou numeros
+#	a3: Cor (0xRRGGBB)
+DrawChar:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+
+	# 1) Checando se o char é uma letra, um numero ou invalido
+	
+	bne $a2, 45, IsNotHyphen
+	li $t0, 36
+	j DCBranch
+	
+	IsNotHyphen:
+
+	li $t0, 65
+	slt $t0, $a2, $t0	# < 'A'
+	bnez $t0, CharIsNumber
+	
+	li $t0, 90
+	slt $t0, $t0, $a2	# > 'Z'
+	bnez $t0, DCExit
+	
+	# Indice do array Font como letra
+	addi $t0, $a2, -65
+	
+	j DCBranch
+	
+	CharIsNumber:
+	li $t0, 48
+	slt $t0, $a2, $t0	# < '0'
+	bnez $t0, DCExit
+	
+	li $t0, 57
+	slt $t0, $t0, $a2	# > '9'
+	bnez $t0, DCExit
+	
+	# Indice do array Font como numero
+	addi $t0, $a2, -22	# -48 + 26
+	
+	
+	# 2) Desenha o char no bitmap se for valido
+	
+	DCBranch:
+
+	# Ajusta o array Font para o indice
+	sll $t0, $t0, 3		# CHAR_HEIGHT = 8 = 2^3
+	la $t1, Font
+	add $t0, $t1, $t0	# Posicao que armazena os bytes do caractere
+	
+	jal GetBitmapUnitAddress	# Os atributos ja estao nos registradores
+	move $t1, $v0		# Posicao no bitmap
+	
+	move $t2, $zero
+	DCRow:
+	beq $t2, CHAR_HEIGHT, DCRowEnd
+		li $t4, 16	# 2^(CHAR_WIDTH) = 2^5
+		lbu $t5, 0($t0)	# Byte da linha
+		move $t3, $zero
+		DCCol:
+		beq $t3, CHAR_WIDTH, DCColEnd
+			#Verifica se determinado bit do byte da linha eh 1 (pinta) ou 0 (nao pinta)
+			and $t6, $t4, $t5
+			beqz $t6, DCColBranch
+			
+			sw $a3, 0($t1)	# Pinta
+			
+			DCColBranch:
+			
+			srl $t4, $t4, 1		# Proximo bit
+			addi $t1, $t1, 4	# Proxima posicao
+		addi $t3, $t3, 1	# Proxima coluna
+		j DCCol
+		DCColEnd:
+		addi $t0, $t0, 1
+		addi $t1, $t1, 2028		# 4 * (512 - CHAR_WIDTH) = 4 * (512 - 5)
+	addi $t2, $t2, 1	# Proxima linha
+	j DCRow
+	DCRowEnd:
+	
+	DCExit:
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+
+
+# Desenha um texto no bitmap de acordo com uma string
+#	a0: Posicao x em unidades do bitmap
+#	a1: Posicao y em unidades do bitmap
+#	a2: Endereco da string
+#	a3: Cor (0xRRGGBB)
+DrawText:
+	addi $sp, $sp -4
+	sw $ra, 0($sp)
+	
+	move $t0, $a0
+	move $t1, $a1
+	move $t2, $a2
+	
+	DTLoop:
+		lbu $a2, 0($t2)
+		beqz $a2, DTLoopEnd	# = '\0'
+		beq $a2, 32, DTJump	# Caractere de espaco
+		
+		move $a0, $t0
+		move $a1, $t1
+		
+		addi $sp, $sp, -12
+		sw $t0, 0($sp)
+		sw $t1, 4($sp)
+		sw $t2, 8($sp)
+		
+		jal DrawChar
+		
+		lw $t0, 0($sp)
+		lw $t1, 4($sp)
+		lw $t2, 8($sp)
+		addi $sp, $sp, 12
+		
+		DTJump:
+		
+		addi $t0, $t0, 6	# CHAT_WIDTH + 1
+		addi $t2, $t2, 1	
+	j DTLoop
+	DTLoopEnd:
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+
+
+# Converte um inteiro nao negativo em string ASCII terminada em '\0'
+#	a0: Numero (unsigned)
+#	a1: Endereco do buffer
+#	v0: Quantidade de caracteres (sem o terminador)
+IntToString:
+	li $t1, 10
+	move $t0, $a0
+	move $t2, $zero           # Quantidade de digitos
+	
+	# Conta o numero de digitos decimais
+	ITSCount:
+		addi $t2, $t2, 1
+		divu $t0, $t1
+		mflo $t0	# Quociente
+	bnez $t0, ITSCount      # Do-while: o 0 gera 1 digito
+	
+	add $t3, $a1, $t2       # Posicao do terminador
+	sb $zero, 0($t3)
+	move $v0, $t2
+	move $t0, $a0
+  
+	ITSFill:
+		addi $t3, $t3, -1
+		divu $t0, $t1
+		mflo $t0        # Quociente
+		mfhi $t4        # Resto = digito
+		addi $t4, $t4, 48
+		sb $t4, 0($t3)
+	bne $t3, $a1, ITSFill
+
+	jr $ra
+  
+
+
+# Atualiza o display de vida de acordo com a vida atual
+UpdateLifeDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	# Apaga o display
+	li $a0, LIFE_DISPLAY_X
+	li $a1, LIFE_DISPLAY_Y
+	li $a2, 24
+	li $a3, CHAR_HEIGHT
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $a0, Life
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, LIFE_DISPLAY_X
+	li $a1, LIFE_DISPLAY_Y
+	la $a2, StringBuffer
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+
+
+# Atualiza o display de moedas de acordo com a quantidade de moedas atual
+UpdateCoinsDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	# Apaga o display
+	li $a0, COINS_DISPLAY_X
+	li $a1, COINS_DISPLAY_Y
+	li $a2, 24
+	li $a3, CHAR_HEIGHT
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $a0, Coins
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, COINS_DISPLAY_X
+	li $a1, COINS_DISPLAY_Y
+	la $a2, StringBuffer
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
 	jr $ra
 
 # Desenha um retangulo de uma determinada cor na interface

@@ -7,13 +7,26 @@ main:
 	jal InitGame
 	jal InitEnemies
 	jal InitGameLayout
+
+	li $a0, 0
+	jal SpawnEnemy
+	
+	li $s7, 100
+
 	
 	GameLoop:
 		jal ReadInput
 		jal UpdatePlayer
 		jal UpdateTowers
+		jal UpdatePlayerTower
 		jal RenderPlayer
 		jal UpdateEnemies
+		
+		bnez $s7, Testbranch
+		li $a0, 1
+		li $s7 100
+		jal SpawnEnemy
+		Testbranch:
 		
 		li $v0, 32
 		li $a0, 16	# 30 ps de atraso a cada loop
@@ -34,4 +47,6 @@ Exit:
 .include "tower.asm"
 .include "enemy.asm"
 .include "map.asm"
+.include "player_tower.asm"
+.include "tower_combat.asm"
 .include "game.asm"

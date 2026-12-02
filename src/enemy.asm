@@ -11,6 +11,7 @@
 .eqv E_HP	4
 .eqv E_TYPE	5
 .eqv E_SLOWTIME	6
+.eqv E_ID	7
 
 .eqv MAX_ENEMIES	10
 .eqv ENEMY_BYTES	80	# ENEMY_SIZE * MAX_ENEMIES
@@ -19,10 +20,10 @@
 # Armazena atributos constantes de cada tipo
 # de inimigo.
 .eqv ENEMY_TYPE_SIZE	4	# Tamanho de cada posicao no array "EnemyType"
-.eqv ET_SPRITE	0	# indice do array EnemySpriteType
-.eqv ET_INIT_HP	1	# vida inicial
-.eqv ET_VEL	2	# numero de unidades que ele anda a cada salto
-.eqv ET_COINS	3	# recompensa por matar o inimigo
+.eqv ET_SPRITE		0	# indice do array EnemySpriteType
+.eqv ET_INIT_HP		1	# vida inicial
+.eqv ET_VEL		2	# numero de unidades que ele anda a cada salto
+.eqv ET_COINS		3	# recompensa por matar o inimigo
 
 
 
@@ -32,6 +33,7 @@
 Enemies: 	.space ENEMY_BYTES	# Array de inimigos
 AliveEnemies:	.word 0			# Inimigos vivos
 EnemyCooldown:	.word 0			# Intervalo entre um salto e outro dos inimigos
+EnemyNextID:	.word 1		# Prox ID livre (1...255), sem ID 0 (sem alvo identificado)
 
 # Array de tipos de inimigos
 .align 0
@@ -44,7 +46,9 @@ EnemyType:
 EnemySpriteType:
 	.word EnemySprite0
 	.word EnemySprite1
-
+	
+	
+	
 
 
 
@@ -70,8 +74,8 @@ InitEnemies:
 	IELoopExit:
 	
 	jr $ra
-		
-
+	
+	
 # Gera inimigo no inicio do caminho
 #	- a0: tipo do inimigo
 # 	- v0 = 1: inimigo alocado com sucesso
@@ -111,10 +115,20 @@ SpawnEnemy:
 	sb $t4, E_HP($t2)
 	sb $a0, E_TYPE($t2)
 	sb $zero, E_SLOWTIME($t2)
+	lw $t4, EnemyNextID
+	sb $t4, E_ID($t2) # ID
+
+	addi $t4, $t4, 1
+	andi $t4, $t4, 0xFF
+	bnez $t4, NewID
+	li $t4, 1
+
+	NewID:
+	sw $t4, EnemyNextID
 
 	li $v0, 1	# Sucesso: inimigo spawnado
 	jr $ra
-	
+
 
 # Percorre o vetor de inimigos e atualiza suas posicoes atuais
 # e, se necessario, suas posicoes alvo e renderiza o sprite no
@@ -226,13 +240,13 @@ UpdateEnemies:
 		bne $t8, $s5, UEBranch	# Pule se X != TargetX
 		bne $t9, $s6, UEBranch	# Pule se Y != TergetY
 		
-		# Incrementa o path do inimigo
+		# Incrementa o E_PATH do inimigo
 		lbu $t6, E_PATH($s2)
 		addi $t6, $t6, 1
 		sb $t6, E_PATH($s2)
 		
 		UEBranch:
-		addi $s2, $s2, ENEMY_SIZE	# Endereco atual no vetor + EnemySize
+		addi $s2, $s2, ENEMY_SIZE	# Endereco atual no vetor + ENEMY_SIZE
 	addi $s0, $s0, 1
 	j UELoop
 	UELoopExit:
@@ -242,8 +256,8 @@ UpdateEnemies:
 	
 	jr $ra
 	
-	
-# Apaga todos os sprites de inimigos do mapa
+
+	# Apaga todos os sprites de inimigos do mapa
 # substituindo-os pelo sprite de terra
 EraseAllEnemies:
 	# Push
@@ -466,4 +480,65 @@ KillEnemy:
 	sb $zero, E_RESERVED($t0)	# Reservado = 0
 	
 	
+	jr $ra	
+
+	
+# Tira E_HP do inimigo. Se E_HP == 0, mata o inimigo
+#	- a0: indice do inimigo
+#	- a1: dano
+#	- v0: 0 se sobreviveu, 1 se morreu
+DamageEnemy:
+	la $t0, Enemies
+	sll $t1, $a0, 3
+	add $t0, $t1, $t0 # inimigo especifico no vetor
+	lbu $t2, E_HP($t0)
+	sub $t2, $t2, $a1
+	bgtz $t2, EnemyAlive
+
+	# Caso o inimigo Morra
+	# KillEnemy -> EraseEnemy
+	# (como Erase escreve em s2 -- s4, temos que salvar
+	addi $sp, $sp, -16
+	sw $ra, 0($sp)
+	sw $s2, 4($sp)
+	sw $s3, 8($sp)
+	sw $s4, 12($sp)
+	jal KillEnemy
+	lw $ra, 0,($sp)
+	lw $s2, 4,($sp)
+	lw $s3, 8,($sp)
+	lw $s4, 12,($sp)
+	addi $sp, $sp, 16
+	
+	li $v0, 1
+	jr $ra
+
+
+	EnemyAlive:
+	sb $t2, E_HP($t0)
+	li $v0, 0
+	jr $ra
+
+
+# Encontra o inimigo pelo ID
+#	- a0: ID
+#	- v0: endereco do inimigo, 0 se nao existe
+SearchEnemy:
+	la $t0, Enemies
+	lw $t1, AliveEnemies
+	li $t2, 0
+	SearchLoop:
+	beq $t2, $t1, SearchNone # id nao existe
+		lbu $t3, E_ID($t0)
+		beq $t3, $a0, EnemyFound
+		addi, $t0, $t0, ENEMY_SIZE
+		addi, $t2, $t2, 1
+	j SearchLoop
+
+	EnemyFound:
+	move $v0, $t0
+	jr $ra
+
+	SearchNone:
+	li $v0, 0
 	jr $ra
