@@ -533,28 +533,6 @@ UpdateCoinsDisplay:
 	jr $ra
 
 
-# Funcao que inicializa elementos como
-# interface, mapa e jogador.
-InitGame:
-	addi $sp, $sp, -4
-	sw $ra, 0($sp)
-
-	jal PaintBackground
-	jal DrawMap
-
-	# Desenha o jogador na posicao inicial
-	la $t0, PlayerX
-	lw $a0, 0($t0)
-	la $t0, PlayerY
-	lw $a1, 0($t0)
-	la $a2, Player
-	jal DrawSpriteOnBackground
-
-	lw $ra, 0($sp)
-	addi $sp, $sp, 4
-	
-	jr $ra
-
 
 # Inicializa elementos visuais do layout de jogo
 InitGameLayout:
