@@ -31,6 +31,8 @@ CurrentWaveCounter: .word 0
 PhaseWaves:
 	.word Wave1
 	.word Wave2
+	.word Wave3
+	.word Wave4
 
 # 1s ~ 62 ciclos
 # 5s ~ 312 ciclos
