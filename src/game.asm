@@ -12,7 +12,7 @@
 Life:	.word 5	# Valor temporario de vida
 Coins:	.word 0
 Turn:	.word 0	# Turno
-GameState:	.word 0	# Variavel que indica em que estado esta o programa (0 = menu, 1 = jogo)
+GameState:	.word 0	# Variavel que indica em que estado esta o programa (0 = menu, 1 = jogo_em_curso, 2 = vitoria, 3 = derrota)
 
 
 
@@ -46,6 +46,9 @@ SetTurnBuilding:
 InitGame:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
+	
+	li $t0, STATE_GAME
+	sw $t0, GameState
 
 	jal SetTurnBuilding
 	jal PaintBackground

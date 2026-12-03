@@ -7,8 +7,8 @@ main:
 	jal InitMenu
 	
 	MenuLoop:
-		lw $t0, GameState
-		bne $t0, 0, MenuLoopEnd
+		lw $t0, MenuEnabled
+		beqz $t0, MenuLoopEnd
 		
 		jal ReadMenuInput
 	

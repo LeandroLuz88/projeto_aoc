@@ -25,6 +25,8 @@ Selected_option:.word 0	# Opcao do menu selecionada (0 = INICIAR, 1 = SAIR)
 Select_X:	.word SELECT_INITIAL_X
 Select_Y:	.word SELECT_INITIAL_Y
 
+MenuEnabled:	.word 0	# 1: menu habilitado; 0: menu desabilitado
+
 
 
 
@@ -33,6 +35,9 @@ Select_Y:	.word SELECT_INITIAL_Y
 InitMenu:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
+	
+	li $t0, 1
+	sw $t0, MenuEnabled
 	
 	jal PaintBackground
 	
@@ -89,8 +94,7 @@ TreatEnter:
 	# Iniciar
 	li $t1, OPT_INICIAR
 	bne $t0, $t1, NotIniciar
-	li $t0, STATE_GAME
-	sw $t0, GameState
+	sw $zero, MenuEnabled
 	j MenuInputDone
 	NotIniciar:
 	
