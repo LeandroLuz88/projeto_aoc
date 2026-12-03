@@ -503,21 +503,36 @@ DamageEnemy:
 	lbu $t2, E_HP($t0)
 	sub $t2, $t2, $a1
 	bgtz $t2, EnemyAlive
-
+	
 	# Caso o inimigo Morra
+	
+	# Carrega moedas ganhas
+	lbu $t0, E_TYPE($t0)
+	mul $t0, $t0, ENEMY_TYPE_SIZE
+	la $t1, EnemyType
+	add $t1, $t1, $t0
+	lbu $t0, ET_COINS($t1)
+	
 	# KillEnemy -> EraseEnemy
 	# (como Erase escreve em s2 -- s4, temos que salvar
-	addi $sp, $sp, -16
+	addi $sp, $sp, -20
 	sw $ra, 0($sp)
 	sw $s2, 4($sp)
 	sw $s3, 8($sp)
 	sw $s4, 12($sp)
+	sw $t0, 16($sp)
+	
 	jal KillEnemy
+	
+	# Incrementa moedas
+	lw $a0, 16($sp)
+	jal IncreaseCoins
+	
 	lw $ra, 0,($sp)
 	lw $s2, 4,($sp)
 	lw $s3, 8,($sp)
 	lw $s4, 12,($sp)
-	addi $sp, $sp, 16
+	addi $sp, $sp, 20
 	
 	li $v0, 1
 	jr $ra

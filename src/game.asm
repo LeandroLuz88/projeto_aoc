@@ -170,11 +170,22 @@ DecreaseLife:
 	addi $sp, $sp, 4
 	jr $ra
 	
+
+# Incrementa a quantidade de moedas
+#	a0: Quantidade de moedas a serem somadas a Coins
+IncreaseCoins:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
 	
+	lw $t0, Coins
+	add $t0, $t0, $a0
+	sw $t0, Coins
 	
+	jal UpdateCoinsDisplay
 	
-	
-	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
 	
 	
 	

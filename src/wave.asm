@@ -44,9 +44,9 @@ PhaseWaves:
 # | contador | tipo_inimigo |
 Wave1:
 	.word 62, 0
-	#.word 100, 0
-	#.word 312, 1 
-	#.word 312, 2
+	.word 100, 0
+	.word 312, 1 
+	.word 312, 2
 	.word -1, -1
 Wave2:
 	.word 62, 2
