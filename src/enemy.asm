@@ -190,6 +190,7 @@ UpdateEnemies:
 		sw $s6, 24($sp)
 		
 		jal KillEnemy
+		jal DecreaseLife
 		
 		lw $s0, 0($sp)
 		lw $s1, 4($sp)
@@ -199,6 +200,9 @@ UpdateEnemies:
 		lw $s5, 20($sp)
 		lw $s6, 24($sp)
 		addi $sp, $sp, 28
+		
+		lw $t0, GameState
+		bne $t0, 1, UELoopExit
 		
 		lw $s1, AliveEnemies
 		j UELoop

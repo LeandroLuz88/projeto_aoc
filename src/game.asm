@@ -143,3 +143,41 @@ SetGameStateDefeat:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
+	
+	
+# Diminui vida em 1 unidade
+DecreaseLife:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, Life
+	addi $t0, $t0, -1
+	sw $t0, Life
+	
+	jal UpdateLifeDisplay
+	
+	# Se Life <= 0, derrota
+	lw $t0, Life
+	blez $t0, DLDefeat
+	j DLEnd
+	
+	DLDefeat:
+	jal SetGameStateDefeat
+	
+	DLEnd:
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
