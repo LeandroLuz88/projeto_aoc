@@ -4,6 +4,20 @@
 .globl main
 
 main:
+	jal InitMenu
+	
+	MenuLoop:
+		lw $t0, GameState
+		bne $t0, 0, MenuLoopEnd
+		
+		jal ReadMenuInput
+	
+		li $v0, 32
+		li $a0, 16	# ~ 60 fps
+		syscall
+	j MenuLoop
+	MenuLoopEnd:
+	
 	jal InitGame
 	jal InitEnemies
 	jal InitGameLayout
@@ -50,3 +64,4 @@ Exit:
 .include "player_tower.asm"
 .include "tower_combat.asm"
 .include "game.asm"
+.include "menu.asm"
