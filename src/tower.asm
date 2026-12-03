@@ -7,6 +7,7 @@
 .eqv TOWER_ICE     1
 .eqv TOWER_RIFLE   2
 .eqv TOWER_CANNON  3
+.eqv TOWER_PLAYER  4
 
 # Limites e estados
 .eqv MAX_TOWERS      32
@@ -30,7 +31,7 @@
 .eqv T_LEVEL         16
 .eqv T_COOLDOWN      20 # cooldown do tiro
 .eqv T_TIMER         24 # tempo pra construcao
-.eqv T_TARGET        28 # em quem ta mirando agora, se 0 nao tem alvo
+.eqv T_TARGET        28 # ID iniigo que ta mirando agora, se 0 nao tem alvo
 
 # Linha de TowerStats: 4 words = 16 bytes
 # Informacoes fundamentais dos tipos e level de cada torre
@@ -54,25 +55,26 @@
 
 # Uma linha por tipo e nivel, na ordem: simples 1-3, gelo 1-3, rifle 1-3, canhao 1-3
 # Endereco da linha = TowerStats + (tipo * MAX_LEVEL + nivel - 1) * STAT_SIZE
+# Alcance em unidades: R tiles equivale a R * 16 + 8
 # VALORES PROVISORIOS: o balanceamento e so mexer nesta tabela.
 #       alcance (tiles), dano, cadencia (frames), efeito
 TowerStats:
     # simples
-    .word 3,  10,  40, 0
-    .word 3,  15,  32, 0
-    .word 4,  22,  26, 0
+    .word 56,  10,  40, 0
+    .word 56,  15,  32, 0
+    .word 72,  22,  26, 0
     # gelo (efeito = duracao da lentidao, em frames)
-    .word 2,   3,  50, 60
-    .word 2,   5,  40, 90
-    .word 3,   8,  32, 120
+    .word 40,   3,  50, 60
+    .word 40,   5,  40, 90
+    .word 56,   8,  32, 120
     # rifle (cobre o mapa inteiro)
-    .word 99, 25, 120, 0
-    .word 99, 38,  96, 0
-    .word 99, 50,  76, 0
+    .word 255, 25, 120, 0
+    .word 255, 38,  96, 0
+    .word 255, 50,  76, 0
     # canhao (efeito = raio da explosao, em tiles)
-    .word 2,  15, 100, 1
-    .word 2,  22,  80, 1
-    .word 3,  30,  64, 2
+    .word 40,  15, 100, 1
+    .word 40,  22,  80, 1
+    .word 56,  30,  64, 2
 
 TowerSprites:
     .word TowerSimple, TowerIce, TowerRifle, TowerCannon
@@ -82,7 +84,7 @@ TowerSprites:
 Towers: .space 1024
 
 # O sistema de hordas deve deixar 1 entre hordas e 0 durante uma horda.
-BuildingEnabled: .word 1
+BuildingEnabled: .word 0
 
 # Ultima posicao do jogador para a qual as torres vizinhas foram redesenhadas
 LastRedrawX: .word 112
@@ -148,10 +150,12 @@ FindTowerAtNone:
 
 
 # Linha de TowerStats que vale para o tipo e o nivel atuais da torre
+#   ou os status do jogador quando eh torre
 # a0: endereco da torre
 # v0: endereco da linha (STAT_RANGE, STAT_DAMAGE, STAT_COOLDOWN, STAT_EFFECT)
 GetTowerStats:
     lw $t0, T_TYPE($a0)
+    beq $t0, TOWER_PLAYER, GetTowerStatsPlayer
     mul $t0, $t0, MAX_LEVEL     # primeira linha do tipo
     lw $t1, T_LEVEL($a0)
     add $t0, $t0, $t1
@@ -161,6 +165,9 @@ GetTowerStats:
     add $v0, $t1, $t0
     jr $ra
 
+GetTowerStatsPlayer:
+    la $v0, PlayerStats
+    jr $ra
 
 # a0: tipo da torre 
 # v0: 1 se iniciou a construcao, 0 se nao iniciou
@@ -377,6 +384,9 @@ UpdateTowersLoop:
     beq $s1, MAX_TOWERS, UpdateTowersEnd
     lw $t0, T_STATE($s0)
     beq $t0, STATE_BUILDING, UpdateTowerBuilding
+    bne $t0, STATE_ACTIVE, UpdateTowerNext
+    move $a0, $s0
+    jal TowerCombatUpdate
     j UpdateTowerNext
 
 UpdateTowerBuilding:

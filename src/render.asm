@@ -28,6 +28,8 @@
 .eqv COINS_DISPLAY_Y	30
 
 
+
+
 .data
 
 # Fonte de caracteres, de A a Z e 0 a 9.
@@ -85,6 +87,8 @@ Text_RIFLE:	.asciiz "3-RIFLE"
 Text_CANHAO:	.asciiz "4-CANHAO"
 
 StringBuffer:	.space 11	# Buffer de string que suporta 10 caracteres + 1 terminador
+
+
 
 
 .text
@@ -201,7 +205,7 @@ GetUnitAddress:
 	
 	jr $ra
 	
-
+	
 # Funcao que retorna o endereco na memoria de uma posicao em unidades do bitmap
 # 	a0: Posicao x em unidades
 #	a1: Posicao y em unidades
@@ -243,6 +247,7 @@ BackgroundColor:
 	andi $t1, $a1, 15	# y mod 16
 	sll $t1, $t1, 4		# (y mod 16) * 16 = inicio da linha no sprite
 	add $t0, $t0, $t1	# indice do ponto no sprite
+	move $t6, $t0		# offset do pixel, usado pelo fallback de grama
 	add $t0, $t0, $t2
 	lbu $t0, 0($t0)		# indice da cor
 
@@ -261,7 +266,8 @@ BackgroundHasColor:
 	lw $v0, 0($t0)		# cor
 	
 	jr $ra
-
+	
+	
 # Desenha um retangulo de uma determinada cor na interface
 # 	a0: Posicao x em unidades do bitmap
 #	a1: Posicao y em unidades do bitmap
@@ -525,6 +531,7 @@ UpdateCoinsDisplay:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
+
 
 # Funcao que inicializa elementos como
 # interface, mapa e jogador.
