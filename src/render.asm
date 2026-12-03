@@ -27,6 +27,10 @@
 .eqv COINS_DISPLAY_X	405
 .eqv COINS_DISPLAY_Y	30
 
+# Posicao do display de turno
+.eqv TURN_DISPLAY_X	424
+.eqv TURN_DISPLAY_Y	44
+
 
 
 
@@ -85,6 +89,10 @@ Text_SIMPLES:	.asciiz "1-SIMPLES"
 Text_GELO:	.asciiz "2-GELO"
 Text_RIFLE:	.asciiz "3-RIFLE"
 Text_CANHAO:	.asciiz "4-CANHAO"
+
+Text_TURNO:	.asciiz "TURNO-"
+Text_CONSTRUCAO:.asciiz "CONSTRUCAO"
+Text_ATAQUE:	.asciiz "ATAQUE"
 
 StringBuffer:	.space 11	# Buffer de string que suporta 10 caracteres + 1 terminador
 
@@ -533,6 +541,32 @@ UpdateCoinsDisplay:
 	jr $ra
 
 
+UpdateTurnDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, Turn
+	
+	li $t1, 0	# TURN_WAVE
+	beq $t0, $t1, UTDWave
+	la $a2, Text_CONSTRUCAO
+	li $a3, 0x7bff7b
+	j UTDDraw
+		
+	UTDWave:
+	la $a2, Text_ATAQUE
+	li $a3, 0xFF0000
+	
+	UTDDraw:
+	li $a0, TURN_DISPLAY_X
+	li $a1, TURN_DISPLAY_Y
+	
+	jal DrawText
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+
 
 # Inicializa elementos visuais do layout de jogo
 InitGameLayout:
@@ -685,6 +719,15 @@ InitGameLayout:
 	li $a3, 13
 	jal DrawSprite
 	jal UpdateCoinsDisplay
+	
+	# Escreve turno
+	li $a0, 388
+	li $a1, 44
+	la $a2, Text_TURNO
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	jal UpdateTurnDisplay
 	
 	# 4) Quadro de atributos da arma do jogador
 	
