@@ -9,7 +9,7 @@
 
 
 
-.eqv NUM_WAVES 2	# Numero de hordas/waves em PhaseWaves
+.eqv NUM_WAVES 4	# Numero de hordas/waves em PhaseWaves
 
 .data
 
@@ -44,23 +44,70 @@ PhaseWaves:
 # | contador | tipo_inimigo |
 Wave1:
 	.word 62, 0
-	.word 100, 0
-	.word 312, 1 
-	.word 312, 2
+	.word 625, 0
+	.word 62, 0
+	.word 62, 0
+	.word 625, 0
+	.word 62, 0
+	.word 62, 0
+	.word 62, 0
+	.word 62, 0
 	.word -1, -1
 Wave2:
+	.word 62, 0
+	.word 62, 0
+	.word 62, 0
+	.word 312, 1
+	.word 312, 0
+	.word 62, 0
+	.word 62, 1
+	.word 62, 1	
+	.word 300, 0
+	.word 62, 0
+	.word 62, 1
+	.word -1, -1
+Wave3:
 	.word 62, 2
+	.word 200, 0
+	.word 62, 0
+	.word 62, 1
+	.word 312, 1
+	.word 62, 0
 	.word 62, 2
+	.word 62, 0	
+	.word 62, 0
+	.word 600, 2
 	.word 62, 2
+	.word -1, -1
+Wave4:
 	.word 62, 2
-	.word 62, 2
-	.word 62, 2
-	.word 62, 2
+	.word 200, 1
+	.word 500, 0
+	.word 62, 0
+	.word 600, 3
+	.word 62, 3
+	.word 62, 3
+	.word 62, 3
+	.word 62, 3
+	.word 62, 3
+	.word 312, 1
+	.word 62, 0
+	.word 312, 1
+	.word 400, 2
 	.word 62, 2	
-	.word 62, 2
 	.word 62, 0
 	.word 62, 3
+	.word 62, 3
+	.word 62, 3
+	.word 62, 3
+	.word 600, 2
+	.word 62, 2
+	.word 62, 3
+	.word 62, 3
+	.word 62, 3
+	.word 62, 3
 	.word -1, -1
+
 
 .text
 
