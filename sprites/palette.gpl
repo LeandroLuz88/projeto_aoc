@@ -1,5 +1,5 @@
 GIMP Palette
-Name: palette
+Name: newpalette
 Columns: 0
 #
   0   0   0 Untitled
@@ -29,4 +29,8 @@ Columns: 0
 225   0   0 Untitled
 255 211   0 Untitled
 214 149   0 Untitled
+240 120  30 Untitled
+195  90  20 Untitled
+ 40  40  40 Untitled
+ 30  80 200 Untitled
 

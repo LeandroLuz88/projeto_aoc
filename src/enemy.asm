@@ -36,16 +36,21 @@ EnemyCooldown:	.word 0			# Intervalo entre um salto e outro dos inimigos
 EnemyNextID:	.word 1		# Prox ID livre (1...255), sem ID 0 (sem alvo identificado)
 
 # Array de tipos de inimigos
+# | sprite | hp inicial | velocidade | moedas |
 .align 0
 EnemyType:
 	.byte 0, 30, 6, 5	# Zumbi comum
-	.byte 1, 50, 3, 8	# Zumbi com armadura
+	.byte 1, 50, 3, 10	# Zumbi com armadura
+	.byte 2, 20, 15, 8	# Zumbi corredor
+	.byte 3, 10, 8, 3	# Zumbi crianca
 
 # Array de sprites de inimigos
 .align 2
 EnemySpriteType:
 	.word EnemySprite0
 	.word EnemySprite1
+	.word EnemySprite2
+	.word EnemySprite3
 	
 	
 	
