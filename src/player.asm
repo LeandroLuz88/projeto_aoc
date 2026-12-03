@@ -51,10 +51,23 @@ ReadInput:
 	beq $t1, $zero, InputDone
 	
 	lw $t1, 4($t0)
+	
+	# Se esta no turno de construcao
+	lw $t0, Turn
+	bne $t0, 1, NotBuildingTurn	# TURN_BUILDING = 1
+	
+	# ENTER (\n)
+	bne $t1, 10, PlayerInputNotEnter
+	jal SetTurnWave
+	j InputDone
+
+	
+	PlayerInputNotEnter:
+	
+	NotBuildingTurn:
 
 	# t == modo torre // ASCII 116
-	li $t0, 116
-	bne $t1, $t0, NotPlayerTower
+	bne $t1, 116, NotPlayerTower
 	jal TogglePlayerMode
 	j InputDone
 	NotPlayerTower:
@@ -89,6 +102,7 @@ ReadInput:
 	# q
 	li $t0, 113
 	beq $t1, $t0, Exit
+	
 	
 	InputDone:
 	

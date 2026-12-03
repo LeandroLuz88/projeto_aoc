@@ -1,12 +1,14 @@
+# Posicoes dos textos de opcoes do menu
 .eqv TEXT_INICIAR_X 220
 .eqv TEXT_INICIAR_Y 128
 .eqv TEXT_SAIR_X 220
 .eqv TEXT_SAIR_Y 140
 
+# Dados da seta de selecao
 .eqv SELECT_INITIAL_X 	205
 .eqv SELECT_INITIAL_Y 	129
 .eqv SELECT_COLOR	0xffd300
-.eqv SELECT_JUMP	12
+.eqv SELECT_JUMP	12	# Unidades que o select deve pular para avancar de opcao
 
 # Opcoes do menu
 .eqv OPT_MAX	2

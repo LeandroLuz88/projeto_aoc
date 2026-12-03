@@ -84,7 +84,7 @@ InitEnemies:
 # Gera inimigo no inicio do caminho
 #	- a0: tipo do inimigo
 # 	- v0 = 1: inimigo alocado com sucesso
-#	- v0 = 0: inimigo nao alocado por falta de espaco
+#	- v0 = 0: inimigo nao alocado
 SpawnEnemy:
 	li $t0, 0
 	lw $t1, AliveEnemies
@@ -536,8 +536,8 @@ SearchEnemy:
 	beq $t2, $t1, SearchNone # id nao existe
 		lbu $t3, E_ID($t0)
 		beq $t3, $a0, EnemyFound
-		addi, $t0, $t0, ENEMY_SIZE
-		addi, $t2, $t2, 1
+		addi $t0, $t0, ENEMY_SIZE
+		addi $t2, $t2, 1
 	j SearchLoop
 
 	EnemyFound:

@@ -27,10 +27,13 @@
 .eqv COINS_DISPLAY_X	405
 .eqv COINS_DISPLAY_Y	30
 
+# Posicao do display de horda
+.eqv WAVE_DISPLAY_X	424
+.eqv WAVE_DISPLAY_Y	44
+
 # Posicao do display de turno
 .eqv TURN_DISPLAY_X	424
-.eqv TURN_DISPLAY_Y	44
-
+.eqv TURN_DISPLAY_Y	60
 
 
 
@@ -93,6 +96,9 @@ Text_CANHAO:	.asciiz "4-CANHAO"
 Text_TURNO:	.asciiz "TURNO-"
 Text_CONSTRUCAO:.asciiz "CONSTRUCAO"
 Text_ATAQUE:	.asciiz "ATAQUE"
+Text_FIM:	.asciiz "FIM"
+
+Text_HORDA:	.asciiz "HORDA"
 
 StringBuffer:	.space 11	# Buffer de string que suporta 10 caracteres + 1 terminador
 
@@ -539,23 +545,71 @@ UpdateCoinsDisplay:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
+	
+	
+# Atualiza display de horda
+UpdateWaveDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+
+	# Apaga o display
+	li $a0, WAVE_DISPLAY_X
+	li $a1, WAVE_DISPLAY_Y
+	li $a2, 24
+	li $a3, CHAR_HEIGHT
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $a0, WaveIndex
+	addi $a0, $a0, 1
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, WAVE_DISPLAY_X
+	li $a1, WAVE_DISPLAY_Y
+	la $a2, StringBuffer
+	li $a3, 0xFFFFFF
+	jal DrawText
+
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
 
 
 UpdateTurnDisplay:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
 	
+	# Apaga o display
+	li $a0, TURN_DISPLAY_X
+	li $a1, TURN_DISPLAY_Y
+	li $a2, 60
+	li $a3, CHAR_HEIGHT
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $t0, GameState
+	beq $t0, 2, UTDEndGame	# STATE_VICTORY
+	beq $t0, 3, UTDEndGame	# STATE_DEFEAT
+	
 	lw $t0, Turn
 	
 	li $t1, 0	# TURN_WAVE
 	beq $t0, $t1, UTDWave
 	la $a2, Text_CONSTRUCAO
-	li $a3, 0x7bff7b
+	li $a3, 0xCDCCFF	# Azul claro
+	
 	j UTDDraw
 		
 	UTDWave:
 	la $a2, Text_ATAQUE
-	li $a3, 0xFF0000
+	li $a3, 0xFA7A7A	# Vermelho claro
+	
+	j UTDDraw
+	
+	UTDEndGame:
+	la $a2, Text_FIM
+	li $a3, 0xFFFFFF
 	
 	UTDDraw:
 	li $a0, TURN_DISPLAY_X
@@ -720,13 +774,20 @@ InitGameLayout:
 	jal DrawSprite
 	jal UpdateCoinsDisplay
 	
-	# Escreve turno
+	# Escreve horda
 	li $a0, 388
 	li $a1, 44
+	la $a2, Text_HORDA
+	li $a3, 0xFFFFFF
+	jal DrawText
+	jal UpdateWaveDisplay
+	
+	# Escreve turno
+	li $a0, 388
+	li $a1, 60
 	la $a2, Text_TURNO
 	li $a3, 0xFFFFFF
 	jal DrawText
-	
 	jal UpdateTurnDisplay
 	
 	# 4) Quadro de atributos da arma do jogador
