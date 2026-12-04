@@ -74,7 +74,7 @@ TowerStats:
     # canhao (efeito = raio da explosao, em tiles)
     .word 40,  15, 100, 1
     .word 40,  22,  80, 1
-    .word 56,  30,  64, 2
+    .word 56,  30,  64, 1
 
 TowerSprites:
     .word TowerSimple, TowerIce, TowerRifle, TowerCannon
