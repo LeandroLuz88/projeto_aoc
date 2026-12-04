@@ -137,6 +137,14 @@ TowerAttackFind:
     sw $t0, T_TARGET($s0)       # trava no novo alvo
 
 TowerAttackHit:
+    lw $t0, T_TYPE($s0)
+    bne $t0, TOWER_ICE, TowerAttackNotIce
+    move $a0, $s1
+    lw $a1, STAT_EFFECT($s2)
+    jal SlowEnemy
+    
+    TowerAttackNotIce:
+
     la $t0, Enemies
     sub $a0, $s1, $t0
     srl $a0, $a0, 3             # indice = (endereco - Enemies) / 8

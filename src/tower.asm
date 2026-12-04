@@ -63,10 +63,10 @@ TowerStats:
     .word 56,  10,  40, 0
     .word 56,  15,  32, 0
     .word 72,  22,  26, 0
-    # gelo (efeito = duracao da lentidao, em frames)
-    .word 40,   3,  50, 60
-    .word 40,   5,  40, 90
-    .word 56,   8,  32, 120
+    # gelo (efeito = duracao da lentidao em passos de 15 frames)
+    .word 40,   3,  50, 4
+    .word 40,   5,  40, 6
+    .word 56,   8,  32, 8
     # rifle (cobre o mapa inteiro)
     .word 255, 25, 120, 0
     .word 255, 38,  96, 0
