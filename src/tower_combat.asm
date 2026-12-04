@@ -66,6 +66,15 @@ FindMostAdvancedLoop:
     move $a2, $s5
     jal EnemyInRange
     beq $v0, $zero, FindMostAdvancedNext
+    li $t2, TOWER_ICE
+    lw $t3, T_TYPE($s4)
+
+    bne $t3, $t2, FindMostAdvancedCandidate # verifica se nao eh uma torre de gelo
+
+    lbu $t2, E_SLOWTIME($s0)
+    bnez $t2, FindMostAdvancedNext
+
+FindMostAdvancedCandidate:
     lbu $t0, E_PATH($s0)
     slt $t1, $s3, $t0           # 1 se melhor < atual
     beq $t1, $zero, FindMostAdvancedNext
@@ -114,6 +123,8 @@ TowerAttack:
     move $s0, $a0               # torre
     jal GetTowerStats
     move $s2, $v0               # linha de atributos (TowerStats ou PlayerStats)
+    lw $t0, T_TYPE($s0)
+    beq $t0, TOWER_ICE, TowerAttackFind # se for torre de gelo, nao trava alvo
 
     # Verifica se o alvo ainda existe ou ta no alcance
     lw $a0, T_TARGET($s0)
@@ -137,6 +148,23 @@ TowerAttackFind:
     sw $t0, T_TARGET($s0)       # trava no novo alvo
 
 TowerAttackHit:
+    lw $t0, T_TYPE($s0)
+    bne $t0, TOWER_ICE, TowerAttackNotIce
+    move $a0, $s1
+    lw $a1, STAT_EFFECT($s2)
+    jal SlowEnemy
+    
+    TowerAttackNotIce:
+
+    lw $t0, T_TYPE($s0)
+    bne $t0, TOWER_CANNON, TowerAttackNotCannon # verifica se eh canhao
+    move $a0, $s1
+    lw $a1, STAT_DAMAGE($s2)
+    jal CannonBlast
+    j TowerAttackCooldown # ja deu dano
+
+    TowerAttackNotCannon:
+
     la $t0, Enemies
     sub $a0, $s1, $t0
     srl $a0, $a0, 3             # indice = (endereco - Enemies) / 8
@@ -159,4 +187,63 @@ TowerAttackEnd:
     lw $s1, 8($sp)
     lw $s2, 12($sp)
     addi $sp, $sp, 16
+    jr $ra
+
+
+# Explosao: da dano em todos os inimigos a ate 1 tile do alvo.
+# Percorre do ultimo indice para o primeiro: quando DamageEnemy mata alguem,
+# KillEnemy so desloca os inimigos de indice maior, que ja foram vistos.
+#	a0: endereco do inimigo central
+#	a1: dano
+CannonBlast:
+    addi $sp, $sp, -24
+    sw $ra, 0($sp)
+    sw $s1, 4($sp)
+    sw $s2, 8($sp)
+    sw $s3, 12($sp)
+    sw $s4, 16($sp)
+    sw $s5, 20($sp)
+
+    move $s4, $a1               # dano
+    li $s5, 16                  # raio em unidades
+    lbu $s2, E_X($a0)           # centro da explosao
+    lbu $s3, E_Y($a0)
+    lw $s1, AliveEnemies
+    addi $s1, $s1, -1           # comeca pelo ultimo indice
+
+CannonBlastLoop:
+    bltz $s1, CannonBlastEnd
+    la $t2, Enemies
+    sll $t0, $s1, 3             # indice * 8
+    add $t2, $t2, $t0
+
+    lbu $t0, E_X($t2)
+    sub $t0, $t0, $s2
+    abs $t0, $t0
+    slt $t1, $s5, $t0           # 1 se raio < |dx|
+    bne $t1, $zero, CannonBlastNext
+
+    lbu $t0, E_Y($t2)
+    sub $t0, $t0, $s3
+    abs $t0, $t0
+    slt $t1, $s5, $t0           # 1 se raio < |dy|
+    bne $t1, $zero, CannonBlastNext
+
+    move $a0, $s1
+    move $a1, $s4
+    jal DamageEnemy             # salva s2-s4 antes de KillEnemy
+
+CannonBlastNext:
+    addi $s1, $s1, -1
+    j CannonBlastLoop
+
+CannonBlastEnd:
+    lw $ra, 0($sp)
+    lw $s1, 4($sp)
+    lw $s2, 8($sp)
+    lw $s3, 12($sp)
+    lw $s4, 16($sp)
+    lw $s5, 20($sp)
+    addi $sp, $sp, 24
+
     jr $ra

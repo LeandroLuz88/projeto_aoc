@@ -205,6 +205,17 @@ UpdateEnemies:
 		add $s4, $s4, $s3
 		lbu $a2, ET_VEL($s4)		# Carrega velocidade
 		
+		# Se estiver lento, anda na metade da velocidade (minimo 1)
+		lbu $t0, E_SLOWTIME($s2)
+		beqz $t0, UESlowEnd
+		addi $t0, $t0, -1
+		sb $t0, E_SLOWTIME($s2)
+		srl $a2, $a2, 1
+		bnez $a2, UESlowEnd
+		li $a2, 1
+		
+		UESlowEnd:
+
 		# 1) Avanca inimigo na direcao X
 		lbu $a0, E_X($s2)
 		move $a1, $s5
@@ -541,4 +552,11 @@ SearchEnemy:
 
 	SearchNone:
 	li $v0, 0
+	jr $ra
+
+# Deixa o inimigo lento. Substitui a lentidao atual.
+#	- a0: endereco do inimigo
+#	- a1: duracao, em passos (1 passo = 15 frames)
+SlowEnemy:
+	sb $a1, E_SLOWTIME($a0)
 	jr $ra
