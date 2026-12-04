@@ -129,7 +129,7 @@ SetGameStateDefeat:
 	li $t0, STATE_DEFEAT
 	sw $t0, GameState
 	
-	# Imprime mensagem de vitoria na tela
+	# Imprime mensagem de derrota na tela
 	li $a0, DEFEAT_LABEL_X
 	li $a1, DEFEAT_LABEL_Y
 	jal GetBitmapUnitAddress

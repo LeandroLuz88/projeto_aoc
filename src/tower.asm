@@ -31,7 +31,7 @@
 .eqv T_LEVEL         16
 .eqv T_COOLDOWN      20 # cooldown do tiro
 .eqv T_TIMER         24 # tempo pra construcao
-.eqv T_TARGET        28 # ID iniigo que ta mirando agora, se 0 nao tem alvo
+.eqv T_TARGET        28 # ID inimigo que ta mirando agora, se 0 nao tem alvo
 
 # Linha de TowerStats: 4 words = 16 bytes
 # Informacoes fundamentais dos tipos e level de cada torre
@@ -229,6 +229,7 @@ TryBuildTower:
 
     move $a0, $s3
     jal DrawTower
+    jal UpdateSelectedTower
 
     li $v0, 1
     j TryBuildTowerEnd

@@ -34,6 +34,9 @@ PlayerMode: .word 0
 # Spride usado pelo RenderPlayer. Muda ao entrar no modo Torre
 PlayerSprite: .word Player
 
+# Tower sobre a qual o jogador esta posicionado (0 se nao estiver sobre uma torre)
+SelectedTower: .word 0
+
 .text
 
 ReadInput:
@@ -215,6 +218,14 @@ TeleportPlayer:
 	sw $t0, PlayerY
 	sw $t0, TargetUnitY
 	
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	jal UpdateSelectedTower		# Atualiza display de torres
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	
 	j InputDone
 	
 
@@ -292,6 +303,7 @@ UpdatePlayer:
 	# Chegou ao destino
 	la $t0, Moving
 	sw $zero, 0($t0)
+	jal UpdateSelectedTower		# Atualiza o display de torre selecionada
 
 	
 	UpdateDone:
@@ -443,3 +455,37 @@ CheckTileAhead:
 	jr $ra
 	
 
+# Atualiza SelectedTower (torre em que o jogador esta posicionado)
+UpdateSelectedTower:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, PlayerX
+	lw $t1, PlayerY
+	srl $a0, $t0, 4	# Tile_X = piso(Unit_X / 16)
+	srl $a1, $t1, 4	# Tile_Y = piso(Unit_Y / 16)
+	jal FindTowerAt
+	
+	bnez $v0, ChangeSelectedTower
+	
+	# Se nao ha torre selecionada e nem havia antes,
+	# nao atualiza o display
+	lw $t0, SelectedTower
+	beqz $t0, USTEnd
+	
+	ChangeSelectedTower:
+	
+	sw $v0, SelectedTower
+	jal UpdateTowerStatsDisplay
+
+	
+	USTEnd:
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+	
+	
+	
+	
+	
