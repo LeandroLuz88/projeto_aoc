@@ -22,7 +22,7 @@ DrawnUnitY: .word 112
 TargetUnitX: .word 112
 TargetUnitY: .word 112
 
-# Unidades andadas por frame (8 unidades = 1 tile)
+# Unidades andadas por frame (16 unidades = 1 tile)
 PlayerSpeed: .word 6 # da pra deixar em 2 ou 3
 
 # Indica de ha movimento ou nao, 0 == parado, 1 == movimentando
@@ -31,7 +31,7 @@ Moving: .word 0
 # 0 == jogador normal, 1 == modo torre
 PlayerMode: .word 0
 
-# Spride usado pelo RenderPlayer. Muda ao entrar no modo Torre
+# Sprite usado pelo RenderPlayer. Muda ao entrar no modo Torre
 PlayerSprite: .word Player
 
 # Tower sobre a qual o jogador esta posicionado (0 se nao estiver sobre uma torre)
@@ -483,9 +483,3 @@ UpdateSelectedTower:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
-	
-	
-	
-	
-	
-	

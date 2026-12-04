@@ -17,7 +17,7 @@
 WavesEnabled:	.word 0	# 0: hordas desabilitadas; 1: hordas habilitadas
 
 # Indice da horda atual, relativa ao array PhaseWaves
-# Varia de 0  a NUM_WAVES
+# Varia de 0  a (NUM_WAVES - 1)
 WaveIndex: .word 0
 
 # Armazena o endereco da Wave Spawn atual
