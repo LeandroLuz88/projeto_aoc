@@ -27,6 +27,27 @@
 .eqv COINS_DISPLAY_X	405
 .eqv COINS_DISPLAY_Y	30
 
+# Posicao do display de horda
+.eqv WAVE_DISPLAY_X	424
+.eqv WAVE_DISPLAY_Y	44
+
+# Posicao do display de turno
+.eqv TURN_DISPLAY_X	424
+.eqv TURN_DISPLAY_Y	60
+
+# Posicao do display das informacoes da arma do jogador
+.eqv PLAYER_STATS_DISPLAY_X	432
+.eqv PLAYER_STATS_DISPLAY_Y	164
+
+# Posicao do display da torre selecionada
+.eqv TOWER_STATS_DISPLAY_X	56
+.eqv TOWER_STATS_DISPLAY_Y	184
+
+# Cores dos atributos na tela
+.eqv RANGE_COLOR	0xFFF200
+.eqv DAMAGE_COLOR	0xFF7152
+.eqv COOLDOWN_COLOR	0x7DB0FF
+
 
 
 
@@ -80,14 +101,47 @@ Font:
     .byte 0,0,0,14,0,0,0,0		# -
 
 
+# Textos para o display de torres
 Text_TORRES:	.asciiz "TORRES"
 Text_SIMPLES:	.asciiz "1-SIMPLES"
 Text_GELO:	.asciiz "2-GELO"
 Text_RIFLE:	.asciiz "3-RIFLE"
 Text_CANHAO:	.asciiz "4-CANHAO"
 
-StringBuffer:	.space 11	# Buffer de string que suporta 10 caracteres + 1 terminador
+# Textos para o display de informacoes da partida
+Text_TURNO:	.asciiz "TURNO-"
+Text_CONSTRUCAO:.asciiz "CONSTRUCAO"
+Text_ATAQUE:	.asciiz "ATAQUE"
+Text_FIM:	.asciiz "FIM"
+Text_HORDA:	.asciiz "HORDA"
 
+# Textos para o display de atributos do jogador e de torre
+Text_ARMA:	.asciiz "ARMA"
+Text_STATUS:	.asciiz "STATUS"
+Text_NIVEL:	.asciiz "NIVEL"
+Text_VALOR:	.asciiz "VALOR"
+Text_ALCANCE:	.asciiz "ALC"
+Text_DANO:	.asciiz "DANO"
+Text_RECARGA:	.asciiz "REC"
+
+# Textos e tabela de ponteiros para o display de torre selecionada
+Text_TORRE_SIMPLES: .asciiz "TORRE SIMPLES"
+Text_TORRE_GELO:    .asciiz "TORRE DE GELO"
+Text_TORRE_RIFLE:   .asciiz "TORRE RIFLE"
+Text_TORRE_CANHAO:  .asciiz "TORRE CANHAO"
+Text_EFEITO_CONGELAMENTO:	.asciiz "EFEITO-CONGELAMENTO"
+Text_EFEITO_DANO_EM_AREA:	.asciiz "EFEITO-DANO EM AREA"
+.align 2
+TowerNames:
+	.word Text_TORRE_SIMPLES
+      	.word Text_TORRE_GELO
+     	.word Text_TORRE_RIFLE
+      	.word Text_TORRE_CANHAO
+
+
+
+
+StringBuffer:	.space 11	# Buffer de string que suporta 10 caracteres + 1 terminador
 
 
 
@@ -191,7 +245,7 @@ GetTileAddress:
 	jr $ra
 	
 	
-# Funcao que retorna o endereco na memoria de uma posicao em unidades
+# Funcao que retorna o endereco na memoria de uma posicao em unidades do mapa do jogo
 # 	a0: Posicao x em unidades
 #	a1: Posicao y em unidades
 #	v0: Endereco da unidade
@@ -206,7 +260,7 @@ GetUnitAddress:
 	jr $ra
 	
 	
-# Funcao que retorna o endereco na memoria de uma posicao em unidades
+# Funcao que retorna o endereco na memoria de uma posicao em unidades do bitmap
 # 	a0: Posicao x em unidades
 #	a1: Posicao y em unidades
 #	v0: Endereco da unidade
@@ -257,6 +311,7 @@ BackgroundColor:
     la $t2, Grass
     add $t0, $t6, $t2
     lbu $t0, 0($t0)
+
 	
 BackgroundHasColor:
 	sll $t0, $t0, 2		# indice * 4
@@ -530,28 +585,349 @@ UpdateCoinsDisplay:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
-
-
-# Funcao que inicializa elementos como
-# interface, mapa e jogador.
-InitGame:
+	
+	
+# Atualiza display de horda
+UpdateWaveDisplay:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
 
-	jal PaintBackground
-	jal DrawMap
-
-	# Desenha o jogador na posicao inicial
-	la $t0, PlayerX
-	lw $a0, 0($t0)
-	la $t0, PlayerY
-	lw $a1, 0($t0)
-	la $a2, Player
-	jal DrawSpriteOnBackground
+	# Apaga o display
+	li $a0, WAVE_DISPLAY_X
+	li $a1, WAVE_DISPLAY_Y
+	li $a2, 24
+	li $a3, CHAR_HEIGHT
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $a0, WaveIndex
+	addi $a0, $a0, 1
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, WAVE_DISPLAY_X
+	li $a1, WAVE_DISPLAY_Y
+	la $a2, StringBuffer
+	li $a3, 0xFFFFFF
+	jal DrawText
 
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
+	jr $ra
+
+
+# Atualiza o display de turno
+UpdateTurnDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
 	
+	# Apaga o display
+	li $a0, TURN_DISPLAY_X
+	li $a1, TURN_DISPLAY_Y
+	li $a2, 60
+	li $a3, CHAR_HEIGHT
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $t0, GameState
+	beq $t0, 2, UTDEndGame	# STATE_VICTORY
+	beq $t0, 3, UTDEndGame	# STATE_DEFEAT
+	
+	lw $t0, Turn
+	
+	li $t1, 0	# TURN_WAVE
+	beq $t0, $t1, UTDWave
+	la $a2, Text_CONSTRUCAO
+	li $a3, 0xCDCCFF	# Azul claro
+	
+	j UTDDraw
+		
+	UTDWave:
+	la $a2, Text_ATAQUE
+	li $a3, 0xFA7A7A	# Vermelho claro
+	
+	j UTDDraw
+	
+	UTDEndGame:
+	la $a2, Text_FIM
+	li $a3, 0xFFFFFF
+	
+	UTDDraw:
+	li $a0, TURN_DISPLAY_X
+	li $a1, TURN_DISPLAY_Y
+	
+	jal DrawText
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+
+# Atualiza todo o quadro que mostra a torre selecionada
+# (sobre a qual o jogador esta) com base em SelectedTower
+UpdateTowerStatsDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	# Apaga o display
+	li $a0, 8
+	li $a1, 136
+	li $a2, 120
+	li $a3, 112
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	lw $t0, SelectedTower
+	beqz $t0, UTSDEnd
+	
+	# 1) Escreve textos fixos
+	
+	# 1.1) Escreve NIVEL
+	li $a0, 12
+	li $a1, 156
+	la $a2, Text_NIVEL
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	# 1.2) Escreve STATUS
+	li $a0, 12
+	li $a1, 172
+	la $a2, Text_STATUS
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	# 1.3) Escreve VALOR
+	li $a0, 56
+	li $a1, 172
+	la $a2, Text_VALOR
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	# 1.4) Escreve ALC
+	li $a0, 12
+	li $a1, 184
+	la $a2, Text_ALCANCE
+	li $a3,	RANGE_COLOR
+	jal DrawText
+	
+	# 1.5) Escreve DANO
+	li $a0, 12
+	li $a1, 196
+	la $a2, Text_DANO
+	li $a3,	DAMAGE_COLOR
+	jal DrawText
+	
+	# 1.6) Escreve REC
+	li $a0, 12
+	li $a1, 208
+	la $a2, Text_RECARGA
+	li $a3,	COOLDOWN_COLOR
+	jal DrawText
+	
+	
+	
+	
+	# 2) Escreve textos variaveis
+	
+	lw $t0, SelectedTower
+	
+	# 2.1) Escreve o nome da torre
+	lw $t1, 12($t0)		# T_TYPE = 12
+	sll $t1, $t1, 2
+	la $t2, TowerNames
+	add $t1, $t1, $t2
+	lw $a2, 0($t1)
+	li $a0, 12
+	li $a1, 140
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+
+	# 2.2) Escreve o nivel da torre
+	lw $t0, SelectedTower
+	lw $a0, 16($t0)		# T_LEVEL = 16
+	la $a1, StringBuffer
+	jal IntToString
+	move $a2, $a1
+	li $a0, 50
+	li $a1, 156
+	li $a3, 0XFFFFFF
+	jal DrawText
+	
+	# Carrega stats da torre
+	lw $a0, SelectedTower
+	jal GetTowerStats
+	move $t0, $v0
+	
+	# Armazena os stats da torre na pilha
+	addi $sp, $sp, -4
+	sw $t0, 0($sp)
+	
+	
+	# 2.3) Escreve valor do alcance
+	lw $a0, 0($t0)		# STAT_RANGE = 0
+	la $a1, StringBuffer
+	jal IntToString
+	move $a2, $a1
+	li $a0, 56
+	li $a1, 184
+	li $a3, RANGE_COLOR
+	jal DrawText
+	
+	# 2.4) Escreve valor do dano
+	lw $t0, 0($sp)
+	lw $a0, 4($t0)		# STAT_DAMAGE = 4
+	la $a1, StringBuffer
+	jal IntToString
+	move $a2, $a1
+	li $a0, 56
+	li $a1, 196
+	li $a3, DAMAGE_COLOR
+	jal DrawText
+	
+	# 2.5) Escreve valor da recarga
+	lw $t0, 0($sp)
+	lw $a0, 8($t0)		# STAT_COOLDOWN = 8
+	la $a1, StringBuffer
+	jal IntToString
+	move $a2, $a1
+	li $a0, 56
+	li $a1, 208
+	li $a3, COOLDOWN_COLOR
+	jal DrawText
+	
+	addi $sp, $sp, 4
+	
+	
+	# 3) Escreve efeito, se tiver
+	
+	lw $t0, SelectedTower
+	lw $t0, 12($t0)		# T_TYPE = 12
+	
+	# Se for de gelo, escreve o efeito
+	bne $t0, 1, SelectedTowerNotIce
+	li $a0, 12
+	li $a1, 224
+	la $a2, Text_EFEITO_CONGELAMENTO
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	SelectedTowerNotIce:
+	# Se for canhao, escreve o efeito
+	bne $t0, 3, UTSDEnd
+	li $a0, 12
+	li $a1, 224
+	la $a2, Text_EFEITO_DANO_EM_AREA
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	UTSDEnd:
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+
+		
+# Atualiza o display de atributos da arma do jogador
+# com base nos dados atuais de PlayerStats e PlayerStatsLevels
+UpdatePlayerStatsDisplay:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	# Apaga o display
+	li $a0, PLAYER_STATS_DISPLAY_X
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	li $a2, 68	# Largura
+	li $a3, 32	# Altura
+	li $t0, BOX_COLOR
+	jal DrawRectangle
+	
+	# 1) Desenha os niveis
+	
+	# 1.1) Nivel do alcance
+	la $t0, PlayerStatLevels
+	lw $a0, 0($t0)		# 0 = PlayerRange * 4
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, PLAYER_STATS_DISPLAY_X
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	la $a2, StringBuffer
+	li $a3, RANGE_COLOR
+	jal DrawText
+	
+	# 1.2) Nivel do dano
+	la $t0, PlayerStatLevels
+	lw $a0, 4($t0)		# 4 = PlayerDamage * 4
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, PLAYER_STATS_DISPLAY_X
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 12
+	la $a2, StringBuffer
+	li $a3, DAMAGE_COLOR
+	jal DrawText
+	
+	# 1.3) Nivel da recarga
+	la $t0, PlayerStatLevels
+	lw $a0, 8($t0)		# 8 = PlayerCooldown * 4
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, PLAYER_STATS_DISPLAY_X
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 24
+	la $a2, StringBuffer
+	li $a3, COOLDOWN_COLOR
+	jal DrawText
+	
+	# 2) Escreve os valores dos atributos
+	
+	# 2.1) Valor do alcance
+	la $t0, PlayerStats
+	lw $a0, 0($t0)		# 0 = PlayerRange * 4
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 38
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	la $a2, StringBuffer
+	li $a3, RANGE_COLOR
+	jal DrawText
+	
+	# 2.2) Valor do dano
+	la $t0, PlayerStats
+	lw $a0, 4($t0)		# 4 = PlayerDamage * 4
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 38
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 12
+	la $a2, StringBuffer
+	li $a3, DAMAGE_COLOR
+	jal DrawText
+	
+	# 2.3) Valor da recarga
+	la $t0, PlayerStats
+	lw $a0, 8($t0)		# 8 = PlayerCooldown * 4
+	la $a1, StringBuffer
+	jal IntToString
+	
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 38
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 24
+	la $a2, StringBuffer
+	li $a3, COOLDOWN_COLOR
+	jal DrawText
+	
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
 	jr $ra
 
 
@@ -685,7 +1061,7 @@ InitGameLayout:
 	li $t0, BOX_COLOR
 	jal DrawRectangle
 	
-	# Desenha coracao
+	# 3.1) Desenha coracao
 	li $a0, 388
 	li $a1, 12
 	jal GetBitmapUnitAddress
@@ -696,7 +1072,7 @@ InitGameLayout:
 	jal DrawSprite
 	jal UpdateLifeDisplay
 	
-	# Desenha moeda
+	# 3.2) Desenha moeda
 	li $a0, 388
 	li $a1, 28
 	jal GetBitmapUnitAddress
@@ -707,6 +1083,22 @@ InitGameLayout:
 	jal DrawSprite
 	jal UpdateCoinsDisplay
 	
+	# 3.3) Escreve horda
+	li $a0, 388
+	li $a1, 44
+	la $a2, Text_HORDA
+	li $a3, 0xFFFFFF
+	jal DrawText
+	jal UpdateWaveDisplay
+	
+	# 3.4) Escreve turno
+	li $a0, 388
+	li $a1, 60
+	la $a2, Text_TURNO
+	li $a3, 0xFFFFFF
+	jal DrawText
+	jal UpdateTurnDisplay
+	
 	# 4) Quadro de atributos da arma do jogador
 	
 	li $a0, 384
@@ -716,9 +1108,56 @@ InitGameLayout:
 	li $t0, BOX_COLOR
 	jal DrawRectangle
 	
+	# 4.1) Esccreve ARMA
+	li $a0, 388
+	li $a1, 140
+	la $a2, Text_ARMA
+	li $a3, 0xFFFFFF
+	jal DrawText
 	
+	# 4.2) Escreve STATUS
+	li $a0, 388
+	li $a1, 152
+	la $a2, Text_STATUS
+	li $a3, 0xFFFFFF
+	jal DrawText
 	
+	# 4.3) Escreve NIVEL
+	li $a0, 432
+	li $a1, 152
+	la $a2, Text_NIVEL
+	li $a3, 0xFFFFFF
+	jal DrawText
 	
+	# 4.4) Escreve VALOR
+	li $a0, 470
+	li $a1, 152
+	la $a2, Text_VALOR
+	li $a3, 0xFFFFFF
+	jal DrawText
+	
+	# 4.5) Escreve ALC
+	li $a0, 388
+	li $a1, 164
+	la $a2, Text_ALCANCE
+	li $a3,	RANGE_COLOR
+	jal DrawText
+	
+	# 4.6) Escreve DANO
+	li $a0, 388
+	li $a1, 176
+	la $a2, Text_DANO
+	li $a3,	DAMAGE_COLOR
+	jal DrawText
+	
+	# 4.7) Escreve REC
+	li $a0, 388
+	li $a1, 188
+	la $a2, Text_RECARGA
+	li $a3,	COOLDOWN_COLOR
+	jal DrawText
+	
+	jal UpdatePlayerStatsDisplay
 	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4

@@ -1,3 +1,9 @@
+
+.eqv Y_JUMP_MAP 	15	# Valor necessario para pular 1 tile abaixo
+
+
+
+
 .data
 
 .align 0
@@ -46,6 +52,24 @@ MapSprite:
 	.word TowerRifle	# 5
 	.word TowerCannon	# 6
     
+    
+    
+    
 .text
+
+# Devolve o tipo de tile em uma determinada posicao do mapa
+#	a0: x (em unidades do mapa)
+#	a1: y (em unidades do mapa)
+#	v0: tipo do tile (0 = grama, 1 = terra, ...)
+GetTileType:
+	srl $a0, $a0, 4		# piso(x/16)
+	srl $a1, $a1, 4		# piso(y/16)
+	mul $a1, $a1, Y_JUMP_MAP
+	add $a0, $a0, $a1
 	
+	la $a1, Map
+	add $a1, $a1, $a0
+	lbu $v0, 0($a1)
+	
+	jr $ra
 	

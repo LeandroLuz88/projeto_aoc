@@ -1,3 +1,13 @@
+
+# Limites do mapa
+.eqv TOP_LIMIT		0
+.eqv BOTTOM_LIMIT	224	# 14 * 16
+.eqv LEFT_LIMIT		0
+.eqv RIGHT_LIMIT	224	# 14 * 16
+
+
+
+
 .data
 
 # Posicao inicial do jogador em unidades do bitmap
@@ -12,7 +22,7 @@ DrawnUnitY: .word 112
 TargetUnitX: .word 112
 TargetUnitY: .word 112
 
-# Unidades andadas por frame (8 unidades = 1 tile)
+# Unidades andadas por frame (16 unidades = 1 tile)
 PlayerSpeed: .word 6 # da pra deixar em 2 ou 3
 
 # Indica de ha movimento ou nao, 0 == parado, 1 == movimentando
@@ -21,8 +31,11 @@ Moving: .word 0
 # 0 == jogador normal, 1 == modo torre
 PlayerMode: .word 0
 
-# Spride usado pelo RenderPlayer. Muda ao entrar no modo Torre
+# Sprite usado pelo RenderPlayer. Muda ao entrar no modo Torre
 PlayerSprite: .word Player
+
+# Tower sobre a qual o jogador esta posicionado (0 se nao estiver sobre uma torre)
+SelectedTower: .word 0
 
 .text
 
@@ -41,10 +54,23 @@ ReadInput:
 	beq $t1, $zero, InputDone
 	
 	lw $t1, 4($t0)
+	
+	# Se esta no turno de construcao
+	lw $t0, Turn
+	bne $t0, 1, NotBuildingTurn	# TURN_BUILDING = 1
+	
+	# ENTER (\n)
+	bne $t1, 10, PlayerInputNotEnter
+	jal SetTurnWave
+	j InputDone
+
+	
+	PlayerInputNotEnter:
+	
+	NotBuildingTurn:
 
 	# t == modo torre // ASCII 116
-	li $t0, 116
-	bne $t1, $t0, NotPlayerTower
+	bne $t1, 116, NotPlayerTower
 	jal TogglePlayerMode
 	j InputDone
 	NotPlayerTower:
@@ -80,6 +106,7 @@ ReadInput:
 	li $t0, 113
 	beq $t1, $t0, Exit
 	
+	
 	InputDone:
 	
 	lw $ra, 0($sp)
@@ -87,56 +114,88 @@ ReadInput:
 	
 	jr $ra
 MoveUp:
-	la $t0, PlayerY
-	lw $t1, 0($t0)
+	lw $t5, PlayerY
+
+	li $a0, 0
+	li $a1, -16
+	jal CheckTileAhead
 	
-	# Se for sair do mapa
-	blez $t1, InputDone
+	beqz $v0, InputDone
+	beq $v0, 1, MoveUpOneTile
 	
-	addi $t1, $t1, -16	# destino: 1 tile acima
+	li $a0, 0
+	li $a1, -32
+	j TeleportPlayer
+	
+	MoveUpOneTile:
+	
+	addi $t5, $t5, -16	# destino: 1 tile acima
 	
 	la $t0, TargetUnitY
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
 MoveLeft:
-	la $t0, PlayerX
-	lw $t1, 0($t0)
+	lw $t5, PlayerX
 	
-	# Se for sair do mapa
-	blez $t1, InputDone
+	li $a0, -16
+	li $a1, 0
+	jal CheckTileAhead
 	
-	addi $t1, $t1, -16	# destino: 1 tile a esquerda
+	beqz $v0, InputDone
+	beq $v0, 1, MoveLeftOneTile
+	
+	li $a0, -32
+	li $a1, 0
+	j TeleportPlayer
+	
+	MoveLeftOneTile:
+	
+	addi $t5, $t5, -16	# destino: 1 tile a esquerda
 	
 	la $t0, TargetUnitX
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
 MoveDown:
-	la $t0, PlayerY
-	lw $t1, 0($t0)
+	lw $t5, PlayerY
+
+	li $a0, 0
+	li $a1, 16
+	jal CheckTileAhead
 	
-	# Se for sair do mapa
-	li $t2, 224		# 14 * 16
-	slt $t2, $t1, $t2
-	beq $t2, $zero, InputDone
+	beqz $v0, InputDone
+	beq $v0, 1, MoveDownOneTile
 	
-	addi $t1, $t1, 16	# destino: 1 tile abaixo
+	li $a0, 0
+	li $a1, 32
+	j TeleportPlayer
+	
+	MoveDownOneTile:
+	
+	addi $t5, $t5, 16	# destino: 1 tile abaixo
 	
 	la $t0, TargetUnitY
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
-MoveRight:
-	la $t0, PlayerX
-	lw $t1, 0($t0)
+MoveRight: 
+	lw $t5, PlayerX
 	
-	# Se for sair do mapa
-	li $t2, 224		# 14 * 16
-	slt $t2, $t1, $t2
-	beq $t2, $zero, InputDone
+	li $a0, 16
+	li $a1, 0
+	jal CheckTileAhead
 	
-	addi $t1, $t1, 16	# destino: 1 tile a direita
+	beqz $v0, InputDone
+	beq $v0, 1, MoveRightOneTile
+	
+	li $a0, 32
+	li $a1, 0
+	j TeleportPlayer
+	
+	MoveRightOneTile:
+	 
+	addi $t5, $t5, 16	# destino: 1 tile a direita
 	
 	la $t0, TargetUnitX
-	sw $t1, 0($t0)
+	sw $t5, 0($t0)
 	j StartMove
 	
 StartMove:
@@ -145,6 +204,30 @@ StartMove:
 	sw $t1, 0($t0)
 	j InputDone
 
+# Teletransporta o player dx unidade no eixo x e dy unidade no eixo y
+#	a0: dx
+#	a1: dy
+TeleportPlayer:
+	lw $t0, PlayerX
+	add $t0, $t0, $a0
+	sw $t0, PlayerX
+	sw $t0, TargetUnitX
+	
+	lw $t0, PlayerY	
+	add $t0, $t0, $a1
+	sw $t0, PlayerY
+	sw $t0, TargetUnitY
+	
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	jal UpdateSelectedTower		# Atualiza display de torres
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	
+	j InputDone
+	
 
 # Aproxima um valor do seu destino, sem passar dele
 #	a0: Valor atual
@@ -220,6 +303,7 @@ UpdatePlayer:
 	# Chegou ao destino
 	la $t0, Moving
 	sw $zero, 0($t0)
+	jal UpdateSelectedTower		# Atualiza o display de torre selecionada
 
 	
 	UpdateDone:
@@ -282,4 +366,120 @@ RenderPlayer:
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	
+	jr $ra
+
+	
+# Verifica o tile seguinte e se eh possivel se mover para ele
+#	a0: variacao de x (-16, 0 ou 16)
+#	a1: variacao de y (-16, 0 ou 16)
+#	v0:
+#		0: nao pode se mover (se for o limite do mapa ou se for terra seguida de limite)
+#		1: pode mover 1 tile (se nao for terra e estiver no limite)
+#		2: pode mover 2 tiles (se for terra e puder e o seguinte nao for terra)
+# obs: usa registradores t0 a t4
+CheckTileAhead:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, PlayerX
+	lw $t1, PlayerY
+	move $t2, $a0
+	move $t3, $a1
+	
+	add $t0, $t0, $t2
+	add $t1, $t1, $t3
+
+	# 1) Verifica se a nova posicao esta dentro dos limites do mapa
+	li $t4, LEFT_LIMIT
+	slt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, RIGHT_LIMIT
+	sgt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, TOP_LIMIT
+	slt $t4, $t1, $t4
+	bnez $t4, CantMove
+	li $t4, BOTTOM_LIMIT
+	sgt $t4, $t1, $t4
+	bnez $t4, CantMove
+	
+	# 2) Verifica se a nova posicao eh terra
+	move $a0, $t0
+	move $a1, $t1
+	jal GetTileType
+	bne $v0, 1, CanMoveOneTile	# se nao for terra, pode pular 1 tile
+	
+	# Ponto seguinte ao tile de terra
+	add $t0, $t0, $t2
+	add $t1, $t1, $t3
+	
+	# 3) Verifica se a posicao apos a terra esta dentro dos limites
+	li $t4, LEFT_LIMIT
+	slt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, RIGHT_LIMIT
+	sgt $t4, $t0, $t4
+	bnez $t4, CantMove
+	li $t4, TOP_LIMIT
+	slt $t4, $t1, $t4
+	bnez $t4, CantMove
+	li $t4, BOTTOM_LIMIT
+	sgt $t4, $t1, $t4
+	bnez $t4, CantMove
+	
+	# 4) Verifica se o tile apos a terra eh terra tambem
+	move $a0, $t0
+	move $a1, $t1
+	jal GetTileType
+	bne $v0, 1, CanMoveTwoTiles
+	
+	j CantMove	# O tile seguinte a terra eh terra tambem
+	
+
+	CantMove:
+	li $v0, 0
+	j CTAExit
+	
+	CanMoveOneTile:
+	li $v0, 1
+	j CTAExit
+	
+	CanMoveTwoTiles:
+	li $v0, 2
+	j CTAExit
+	
+	
+	CTAExit:	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+
+# Atualiza SelectedTower (torre em que o jogador esta posicionado)
+UpdateSelectedTower:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, PlayerX
+	lw $t1, PlayerY
+	srl $a0, $t0, 4	# Tile_X = piso(Unit_X / 16)
+	srl $a1, $t1, 4	# Tile_Y = piso(Unit_Y / 16)
+	jal FindTowerAt
+	
+	bnez $v0, ChangeSelectedTower
+	
+	# Se nao ha torre selecionada e nem havia antes,
+	# nao atualiza o display
+	lw $t0, SelectedTower
+	beqz $t0, USTEnd
+	
+	ChangeSelectedTower:
+	
+	sw $v0, SelectedTower
+	jal UpdateTowerStatsDisplay
+
+	
+	USTEnd:
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
 	jr $ra

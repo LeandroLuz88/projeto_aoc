@@ -36,16 +36,21 @@ EnemyCooldown:	.word 0			# Intervalo entre um salto e outro dos inimigos
 EnemyNextID:	.word 1		# Prox ID livre (1...255), sem ID 0 (sem alvo identificado)
 
 # Array de tipos de inimigos
+# | sprite | hp inicial | velocidade | moedas |
 .align 0
 EnemyType:
 	.byte 0, 30, 6, 5	# Zumbi comum
-	.byte 1, 50, 3, 8	# Zumbi com armadura
+	.byte 1, 50, 3, 10	# Zumbi com armadura
+	.byte 2, 20, 15, 8	# Zumbi corredor
+	.byte 3, 10, 8, 3	# Zumbi crianca
 
 # Array de sprites de inimigos
 .align 2
 EnemySpriteType:
 	.word EnemySprite0
 	.word EnemySprite1
+	.word EnemySprite2
+	.word EnemySprite3
 	
 	
 	
@@ -79,7 +84,7 @@ InitEnemies:
 # Gera inimigo no inicio do caminho
 #	- a0: tipo do inimigo
 # 	- v0 = 1: inimigo alocado com sucesso
-#	- v0 = 0: inimigo nao alocado por falta de espaco
+#	- v0 = 0: inimigo nao alocado
 SpawnEnemy:
 	li $t0, 0
 	lw $t1, AliveEnemies
@@ -185,6 +190,7 @@ UpdateEnemies:
 		sw $s6, 24($sp)
 		
 		jal KillEnemy
+		jal DecreaseLife
 		
 		lw $s0, 0($sp)
 		lw $s1, 4($sp)
@@ -194,6 +200,9 @@ UpdateEnemies:
 		lw $s5, 20($sp)
 		lw $s6, 24($sp)
 		addi $sp, $sp, 28
+		
+		lw $t0, GameState
+		bne $t0, 1, UELoopExit
 		
 		lw $s1, AliveEnemies
 		j UELoop
@@ -505,21 +514,36 @@ DamageEnemy:
 	lbu $t2, E_HP($t0)
 	sub $t2, $t2, $a1
 	bgtz $t2, EnemyAlive
-
+	
 	# Caso o inimigo Morra
+	
+	# Carrega moedas ganhas
+	lbu $t0, E_TYPE($t0)
+	mul $t0, $t0, ENEMY_TYPE_SIZE
+	la $t1, EnemyType
+	add $t1, $t1, $t0
+	lbu $t0, ET_COINS($t1)
+	
 	# KillEnemy -> EraseEnemy
 	# (como Erase escreve em s2 -- s4, temos que salvar
-	addi $sp, $sp, -16
+	addi $sp, $sp, -20
 	sw $ra, 0($sp)
 	sw $s2, 4($sp)
 	sw $s3, 8($sp)
 	sw $s4, 12($sp)
+	sw $t0, 16($sp)
+	
 	jal KillEnemy
+	
+	# Incrementa moedas
+	lw $a0, 16($sp)
+	jal IncreaseCoins
+	
 	lw $ra, 0,($sp)
 	lw $s2, 4,($sp)
 	lw $s3, 8,($sp)
 	lw $s4, 12,($sp)
-	addi $sp, $sp, 16
+	addi $sp, $sp, 20
 	
 	li $v0, 1
 	jr $ra
@@ -542,8 +566,8 @@ SearchEnemy:
 	beq $t2, $t1, SearchNone # id nao existe
 		lbu $t3, E_ID($t0)
 		beq $t3, $a0, EnemyFound
-		addi, $t0, $t0, ENEMY_SIZE
-		addi, $t2, $t2, 1
+		addi $t0, $t0, ENEMY_SIZE
+		addi $t2, $t2, 1
 	j SearchLoop
 
 	EnemyFound:
