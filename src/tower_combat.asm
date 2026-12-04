@@ -66,6 +66,15 @@ FindMostAdvancedLoop:
     move $a2, $s5
     jal EnemyInRange
     beq $v0, $zero, FindMostAdvancedNext
+    li $t2, TOWER_ICE
+    lw $t3, T_TYPE($s4)
+
+    bne $t3, $t2, FindMostAdvancedCandidate # verifica se nao eh uma torre de gelo
+
+    lbu $t2, E_SLOWTIME($s0)
+    bnez $t2, FindMostAdvancedNext
+
+FindMostAdvancedCandidate:
     lbu $t0, E_PATH($s0)
     slt $t1, $s3, $t0           # 1 se melhor < atual
     beq $t1, $zero, FindMostAdvancedNext
@@ -114,6 +123,8 @@ TowerAttack:
     move $s0, $a0               # torre
     jal GetTowerStats
     move $s2, $v0               # linha de atributos (TowerStats ou PlayerStats)
+    lw $t0, T_TYPE($s0)
+    beq $t0, TOWER_ICE, TowerAttackFind # se for torre de gelo, nao trava alvo
 
     # Verifica se o alvo ainda existe ou ta no alcance
     lw $a0, T_TARGET($s0)
