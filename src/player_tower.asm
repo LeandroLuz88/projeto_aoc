@@ -17,11 +17,20 @@ PlayerStatLevels: .word 1, 1, 1
 
 # Valor de cada atributo por nivel. Linha = atributo, coluna = nivel
 # Endereco = PlayerStatValues + (atributo * MAX_LEVEL + nivel - 1) * 4
-# VALORES PROVISORIOS: o balanceamento do jogador eh so mexer aqui.
+# Valores provisorios
 PlayerStatValues:
     .word 40, 48, 56    # alcance (unidades): 2 tiles, 2.5 tiles, 3 tiles
     .word 14, 20, 28    # dano
     .word 34, 28, 22    # cadencia (frames entre tiros)
+
+# Custo para subir cada atributo de nivel
+# Endereco = PlayerUpgradeCosts + (atributo * 2 + nivel - 1) * 4
+# Os valores sao provisorios
+PlayerUpgradeCosts:
+    .word 20, 40    # alcance
+    .word 25, 45    # dano
+    .word 20, 40    # recarga
+
 
 # Valores atuais do jogador, no formato de TowerStats:
 # alcance, dano, cadencia, efeito
@@ -43,18 +52,33 @@ PlayerTowerSprite: .word PlayerTowerMode
 .text
 
 
-# Sobe um nivel de um atributo do jogador e atualiza PlayerStats.
+# Sobe um nivel de um atributo do jogador se tiver moedas e atualiza PlayerStats.
 #	a0: atributo (PlayerRange, PlayerDamage ou PlayerCooldown)
-#	v0: 1 se subiu, 0 se o atributo ja estava no nivel maximo
+#	v0: 1 se subiu, 0 se o atributo ja estava no nivel maximo ou nao tem moeda suficiente
 UpgradePlayerStat:
+    addi $sp, $sp, -4
+    sw $ra, 0($sp)
+
     sll $t0, $a0, 2             # atributo * 4
     la $t1, PlayerStatLevels
     add $t1, $t1, $t0
     lw $t2, 0($t1)              # nivel atual do atributo
     beq $t2, MAX_LEVEL, UpgradePlayerStatFail
 
-    # Parte de economia quando tiver
-    # Se nao tem dinheiro, falha, senao upa
+    # custo = PlayerUpgradeCosts[atributo * 2 + nivel - 1]
+    sll $t3, $a0, 1
+    add $t3, $t3, $t2
+    addi $t3, $t3, -1
+    sll $t3, $t3, 2
+    la $t4, PlayerUpgradeCosts
+    add $t4, $t4, $t3
+    lw $t4, 0($t4)
+
+    # Sem moedas suficientes, nao evolui
+    lw $t5, Coins
+    blt $t5, $t4, UpgradePlayerStatFail
+    sub $t5, $t5, $t4
+    sw $t5, Coins
 
     addi $t2, $t2, 1
     sw $t2, 0($t1)
@@ -73,11 +97,18 @@ UpgradePlayerStat:
     add $t5, $t5, $t0
     sw $t4, 0($t5)
 
+    jal UpdateCoinsDisplay
+    jal UpdatePlayerStatsDisplay
+
     li $v0, 1
-    jr $ra
+    j UpgradePlayerStatEnd
 
 UpgradePlayerStatFail:
     li $v0, 0
+
+UpgradePlayerStatEnd:
+    lw $ra, 0($sp)
+    addi $sp, $sp, 4
     jr $ra
 
 
