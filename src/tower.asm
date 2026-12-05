@@ -76,6 +76,17 @@ TowerStats:
     .word 40,  22,  80, 1
     .word 56,  30,  64, 1
 
+# Valores para evolucao das torres (valores provisorios)
+TowerUpgradeCosts:
+    # simples
+    .word 20, 40
+    # gelo
+    .word 15, 30
+    # rifle
+    .word 25, 45
+    # canhao
+    .word 30, 55
+
 TowerSprites:
     .word TowerSimple, TowerIce, TowerRifle, TowerCannon
 
@@ -414,3 +425,36 @@ UpdateTowersEnd:
     lw $s1, 8($sp)
     addi $sp, $sp, 12
     jr $ra
+
+# Funcao para upar a torre. Se nao tem dinheiro nao upa
+#   $a0: endereco da torre
+UpgradeTower:
+    beqz $a0, InputDone # sem torre sob o jogador
+    lw $t5, T_STATE($a0) # so evolui torre pronta
+    bne $t5, STATE_ACTIVE, InputDone
+    lw $t5, T_LEVEL($a0) # nao passa do nivel maximo
+    bge $t5, MAX_LEVEL, InputDone
+
+    lw $s0, T_TYPE($a0)
+    mul $t0, $s0, 2 # nivel maximo que da pra atingir
+    lw $t1, T_LEVEL($a0)
+    addi $t1, $t1, -1 # level comeca em 1, mas o indice em 0
+    add $t0, $t0, $t1 # indice certo do array de custos
+
+    la $s2, Coins
+    lw $t2, 0($s2)
+    sll $t0, $t0, 2 # indice * 4 bytes
+    la $t3, TowerUpgradeCosts
+    add $t3, $t3, $t0 # base + deslocamento
+    lw $t3, 0($t3)
+    slt $t4, $t2, $t3 # verifica se tem dinheiro suficiente
+    bnez $t4, InputDone # se nao tem dinheiro, o input nao funciona
+
+    sub $t2, $t2, $t3
+    sw $t2, 0($s2)
+
+    addi $t5, $t5, 1 # sobe o nivel da torre
+    sw $t5, T_LEVEL($a0)
+    jal UpdateCoinsDisplay # atualiza saldo na tela
+    jal UpdateTowerStatsDisplay # atualiza painel da torre
+    j InputDone

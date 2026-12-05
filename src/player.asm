@@ -75,6 +75,15 @@ ReadInput:
 	j InputDone
 	NotPlayerTower:
 
+	# e == evoluir uma torre especifica
+	li $t0, 101
+	bne $t1, $t0, NotUpgrade
+	la $t0, SelectedTower
+	lw $a0, 0($t0)
+	j UpgradeTower
+
+	NotUpgrade:
+
 	# 1, 2, 3 e 4 constroem simples, gelo, rifle e canhao
     # ASCII de '1' eh 49
     addi $t0, $t1, -49
