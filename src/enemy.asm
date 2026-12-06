@@ -40,15 +40,7 @@ InitEnemies:
 	li $t0, 0
 	la $t1, Enemies
 	
-	IELoop:
-	beq $t0, MAX_ENEMIES, IELoopExit
-		# Define a posição como não reservada
-		sb $zero, E_RESERVED($t1)
-		addu $t1, $t1, ENEMY_SIZE
-	addi $t0, $t0, 1
-	j IELoop
-	IELoopExit:
-	
+
 	jr $ra
 	
 	
@@ -79,8 +71,6 @@ SpawnEnemy:
 	add $t3, $t3, $t4
 	
 	# Carrega os atributos do inimigo na posicao encontrada
-	li $t4, 1
-	sb $t4, E_RESERVED($t2)		# Reservado = 1
 	lbu $t4, Path
 	sb $t4, E_X($t2)
 	lbu $t4, Path+1
@@ -91,6 +81,7 @@ SpawnEnemy:
 	sb $t4, E_HP($t2)
 	sb $a0, E_TYPE($t2)
 	sb $zero, E_SLOWTIME($t2)
+	sb $zero, E_DAMAGETIME($t2)
 	lw $t4, EnemyNextID
 	sb $t4, E_ID($t2) # ID
 
@@ -111,14 +102,14 @@ SpawnEnemy:
 # mapa
 UpdateEnemies:
 	# Verifica se esta no tempo do inimigo dar um passo
-#	lw $t0, EnemyCooldown
-#	beqz $t0, CooldownCheckBranch
-#	addi $t0, $t0, -1
-#	sw $t0, EnemyCooldown
-#	jr $ra
-#	CooldownCheckBranch:
-#	li $t0, 15	# Intervalo de cooldown
-#	sw $t0, EnemyCooldown
+	lw $t0, EnemyCooldown
+	beqz $t0, CooldownCheckBranch
+	addi $t0, $t0, -1
+	sw $t0, EnemyCooldown
+	jr $ra
+	CooldownCheckBranch:
+	li $t0, 7	# Intervalo de cooldown
+	sw $t0, EnemyCooldown
 
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
@@ -133,11 +124,6 @@ UpdateEnemies:
 	# Loop para percorrer vetor de inimigos
 	UELoop:
 	beq $s0, $s1, UELoopExit
-		
-		# Se a posicao nao estiver reservada, pula
-		lbu $t6, 0($s2)
-		beqz $t6, UEBranch
-		
 		lbu $t8, E_PATH($s2)		# Carrega ponto do caminho
 		sll $t8, $t8, 1		# ponto * 2
 		la $t5, Path
@@ -261,11 +247,7 @@ EraseAllEnemies:
 	
 	# Percorre vetor de inimigos
 	EAELoop:
-	beq $s0, $s1, EAELoopExit
-		# Se a posicao estiver vazia, pule
-		lbu $t0, E_RESERVED($s2)
-		beqz $t0, EAEBranch0
-		
+	beq $s0, $s1, EAELoopExit	
 		# identifica tiles
 		lbu $s3, E_X($s2)		# X
 		lbu $s4, E_Y($s2)		# Y
@@ -324,7 +306,6 @@ EraseAllEnemies:
 		
 		jal DrawSprite
 
-		EAEBranch0:
 		addi $s2, $s2, ENEMY_SIZE
 	addi $s0, $s0, 1
 	j EAELoop
@@ -466,9 +447,6 @@ KillEnemy:
 	
 	addi $t1, $t1, -1
 	sw $t1, AliveEnemies	# Decrementa inimigos vivos
-	
-	sb $zero, E_RESERVED($t0)	# Reservado = 0
-	
 	
 	jr $ra	
 

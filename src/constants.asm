@@ -9,14 +9,14 @@
 # de um inimigo.
 .eqv ENEMY_SIZE		16	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
 .eqv ENEMY_SHIFT	4
-.eqv E_RESERVED	0
-.eqv E_X	1
-.eqv E_Y	2
-.eqv E_PATH	3
-.eqv E_HP	4
-.eqv E_TYPE	5
-.eqv E_SLOWTIME	6
-.eqv E_ID	7
+.eqv E_X		1
+.eqv E_Y		2
+.eqv E_PATH		3
+.eqv E_HP		4
+.eqv E_TYPE		5
+.eqv E_SLOWTIME		6
+.eqv E_DAMAGETIME	7
+.eqv E_ID		8
 
 .eqv MAX_ENEMIES	10
 .eqv ENEMY_BYTES	160	# ENEMY_SIZE * MAX_ENEMIES
