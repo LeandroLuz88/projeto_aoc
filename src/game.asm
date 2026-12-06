@@ -99,6 +99,8 @@ SetGameStateVictory:
 	li $a3, 152
 	jal DrawSprite
 	
+	jal PlayVictorySong
+	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
@@ -122,6 +124,8 @@ SetGameStateDefeat:
 	li $a3, 168
 	jal DrawSprite
 	
+	jal PlayDefeatSong
+	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra
@@ -137,6 +141,7 @@ DecreaseLife:
 	sw $t0, Life
 	
 	jal UpdateLifeDisplay
+	jal PlayLifeDecreaseSFX
 	
 	# Se Life <= 0, derrota
 	lw $t0, Life

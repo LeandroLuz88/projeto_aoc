@@ -74,6 +74,12 @@ ReadMenuInput:
 TreatEnter:
 	lw $t0, Selected_option
 	
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	jal PlayMenuConfirmSFX
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	
 	# Iniciar
 	li $t1, OPT_INICIAR
 	bne $t0, $t1, NotIniciar
@@ -93,6 +99,7 @@ TryMoveSelectUp:
 	addi $sp, $sp, -4
 	sw $t0, 0($sp)
 	jal EraseSelect
+	jal PlayMenuMoveSFX
 	lw $t0, 0($sp)
 	addi $sp, $sp, 4
 	
@@ -117,6 +124,7 @@ TryMoveSelectDown:
 	addi $sp, $sp, -4
 	sw $t0, 0($sp)
 	jal EraseSelect
+	jal PlayMenuMoveSFX
 	lw $t0, 0($sp)
 	addi $sp, $sp, 4
 	

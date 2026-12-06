@@ -507,6 +507,7 @@ DamageEnemy:
 	sw $t0, 16($sp)
 	
 	jal KillEnemy
+	jal PlayCoinSFX
 	
 	# Incrementa moedas
 	lw $a0, 16($sp)
@@ -526,6 +527,7 @@ DamageEnemy:
 	sb $t2, E_HP($t0)
 	li $t1, DEFAULT_DAMAGE_TIME
 	sb $t1, E_DAMAGETIME($t0)
+	
 	li $v0, 0
 	jr $ra
 

@@ -178,6 +178,8 @@ TryBuildTower:
     move $a0, $s3
     jal DrawTower
     jal UpdateSelectedTower
+    
+    jal PlayConstructionSFX
 
     li $v0, 1
     j TryBuildTowerEnd

@@ -74,3 +74,4 @@ Exit:
 .include "game.asm"
 .include "menu.asm"
 .include "wave.asm"
+.include "sounds.asm"

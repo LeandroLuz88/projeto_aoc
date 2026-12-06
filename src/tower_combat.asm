@@ -148,6 +148,10 @@ TowerAttackFind:
     sw $t0, T_TARGET($s0)       # trava no novo alvo
 
 TowerAttackHit:
+     # SOM -----------------------------------------------------------------
+    lw $a0, T_TYPE($s0)
+    jal PlayTowerShotSFX
+    
     lw $t0, T_TYPE($s0)
     bne $t0, TOWER_ICE, TowerAttackNotIce
     move $a0, $s1
@@ -170,6 +174,7 @@ TowerAttackHit:
     srl $a0, $a0, ENEMY_SHIFT  # indice = (endereco - Enemies) / ENEMY_SIZE
     lw $a1, STAT_DAMAGE($s2)
     jal DamageEnemy
+    
     beq $v0, $zero, TowerAttackCooldown
     sw $zero, T_TARGET($s0)     # alvo morreu
 

@@ -32,7 +32,7 @@
 .eqv ET_COINS		3	# recompensa por matar o inimigo
 
 # Quantidade de frames entre um passo e o seguinte de todos os inimigos
-.eqv ENEMY_FIXED_COOLDOWN 7
+.eqv ENEMY_FIXED_COOLDOWN 4
 
 # Deslocamentos do array EnemySpriteType
 .eqv ENEMY_SPRITE_DAMAGED_OFFSET 16	# 4 * 4
@@ -168,6 +168,29 @@
 .eqv RANGE_COLOR	0xFFF200
 .eqv DAMAGE_COLOR	0xFF7152
 .eqv COOLDOWN_COLOR	0x7DB0FF
+
+
+
+
+
+# sounds.asm
+
+# Notas musicais
+.eqv key_C 60
+.eqv key_Cs 61
+.eqv key_D 62
+.eqv key_Ds 63
+.eqv key_E 64
+.eqv key_F 65
+.eqv key_Fs 66
+.eqv key_G 67
+.eqv key_Gs 68
+.eqv key_A 69
+.eqv key_As 70
+.eqv key_B 71
+.eqv key_C4 72
+
+
 
 
 
