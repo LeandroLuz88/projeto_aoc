@@ -1,55 +1,3 @@
-# Sistema de torres
-# Posicoes de torre sao guardadas em tiles (0..14)
-# Tempos sao contados em frames do GameLoop
-
-# Tipos de torre, identifica qual eh
-.eqv TOWER_SIMPLE  0
-.eqv TOWER_ICE     1
-.eqv TOWER_RIFLE   2
-.eqv TOWER_CANNON  3
-.eqv TOWER_PLAYER  4
-
-# Limites e estados
-.eqv MAX_TOWERS      32
-.eqv MAX_LEVEL       3
-.eqv BUILD_FRAMES    120 # contador de frames pra construcao
-.eqv TILE_TOWER      3 # indica a presenca de uma torre no mapa de tile
-.eqv TILE_BUILDING_TOWER 2 # indica um tile no qual uma torre esta em processo de construcao
-
-.eqv STATE_EMPTY     0
-.eqv STATE_BUILDING  1
-.eqv STATE_ACTIVE    2
-
-# Struct Tower: 8 words = 32 bytes
-# Guarda so o que e proprio de cada torre e muda com o tempo
-# Alcance, dano, cadencia e efeito ficam em TowerStats, buscados por tipo e nivel
-.eqv TOWER_SIZE      32
-.eqv T_STATE          0
-.eqv T_TILEX          4 # coordenada X
-.eqv T_TILEY          8 # coordenada Y
-.eqv T_TYPE          12
-.eqv T_LEVEL         16
-.eqv T_COOLDOWN      20 # cooldown do tiro
-.eqv T_TIMER         24 # tempo pra construcao
-.eqv T_TARGET        28 # ID inimigo que ta mirando agora, se 0 nao tem alvo
-
-# Linha de TowerStats: 4 words = 16 bytes
-# Informacoes fundamentais dos tipos e level de cada torre
-.eqv STAT_SIZE       16
-.eqv STAT_RANGE       0
-.eqv STAT_DAMAGE      4
-.eqv STAT_COOLDOWN    8
-.eqv STAT_EFFECT     12
-
-# Barra de progresso da construcao, em unidades do bitmap
-.eqv BAR_WIDTH        12
-.eqv BAR_HEIGHT        5
-.eqv BAR_OFFSET_X      2
-.eqv BAR_OFFSET_Y      6
-.eqv BAR_ROW_SKIP   2000 # 512 unidades por linha * 4 bytes - BAR_WIDTH * 4 bytes
-.eqv BAR_FILL_COLOR   0x40A107 # verde
-.eqv BAR_EMPTY_COLOR  0x484848 # cinza escuro
-
 
 .data
 
@@ -98,7 +46,7 @@ LastRedrawY: .word 112
 # a1: tile Y
 # v0: endereco do byte correspondente em Map
 MapTileAddress:
-    mul $t0, $a1, 15       # y * numero de colunas
+    mul $t0, $a1, Y_JUMP_MAP   # y * numero de colunas
     add $t0, $t0, $a0      # y * 15 + x
     la $t1, Map
     add $v0, $t1, $t0

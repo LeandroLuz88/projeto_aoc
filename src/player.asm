@@ -1,13 +1,4 @@
 
-# Limites do mapa
-.eqv TOP_LIMIT		0
-.eqv BOTTOM_LIMIT	224	# 14 * 16
-.eqv LEFT_LIMIT		0
-.eqv RIGHT_LIMIT	224	# 14 * 16
-
-
-
-
 .data
 
 # Posicao inicial do jogador em unidades do bitmap
@@ -57,7 +48,7 @@ ReadInput:
 	
 	# Se esta no turno de construcao
 	lw $t0, Turn
-	bne $t0, 1, NotBuildingTurn	# TURN_BUILDING = 1
+	bne $t0, TURN_BUILDING, NotBuildingTurn
 	
 	# ENTER (\n)
 	bne $t1, 10, PlayerInputNotEnter

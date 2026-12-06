@@ -1,3 +1,5 @@
+.include "constants.asm"
+
 .data
 
 .text
@@ -30,7 +32,7 @@ main:
 	
 	GameLoop:
 		lw $t0, GameState
-		bne $t0, 1, GameLoopEnd
+		bne $t0, STATE_GAME, GameLoopEnd
 		
 		jal ReadInput
 		jal UpdatePlayer
@@ -59,6 +61,7 @@ main:
 Exit:
 	li $v0, 10
 	syscall
+
 
 .include "render.asm"
 .include "sprites.asm"

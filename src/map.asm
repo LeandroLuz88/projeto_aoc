@@ -1,9 +1,4 @@
 
-.eqv Y_JUMP_MAP 	15	# Valor necessario para pular 1 tile abaixo
-
-
-
-
 .data
 
 .align 0

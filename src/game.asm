@@ -1,21 +1,3 @@
-# Estado de GameState
-.eqv STATE_MENU 0
-.eqv STATE_GAME 1
-.eqv STATE_VICTORY 2
-.eqv STATE_DEFEAT 3
-
-# Estados de Turn
-.eqv TURN_WAVE		0
-.eqv TURN_BUILDING	1
-
-# Posicao da mensagem de vitoria
-.eqv VICTORY_LABEL_X	172
-.eqv VICTORY_LABEL_Y	104
-
-# Posicao da mensagem de derrota
-.eqv DEFEAT_LABEL_X	172
-.eqv DEFEAT_LABEL_Y	98
-
 
 .data
 

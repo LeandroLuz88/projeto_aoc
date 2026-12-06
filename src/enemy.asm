@@ -1,33 +1,3 @@
-# Struct Enemy:
-# Estrutura de uma posicao no array "Enemies".
-# Cada elemento possui ENEMY_SIZE bytes e
-# cada byte representa um atributo variavel
-# de um inimigo.
-.eqv ENEMY_SIZE		16	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
-.eqv ENEMY_SHIFT	4
-.eqv E_RESERVED	0
-.eqv E_X	1
-.eqv E_Y	2
-.eqv E_PATH	3
-.eqv E_HP	4
-.eqv E_TYPE	5
-.eqv E_SLOWTIME	6
-.eqv E_ID	7
-
-.eqv MAX_ENEMIES	10
-.eqv ENEMY_BYTES	160	# ENEMY_SIZE * MAX_ENEMIES
-
-# Struct EnemyType:
-# Armazena atributos constantes de cada tipo
-# de inimigo.
-.eqv ENEMY_TYPE_SIZE	4	# Tamanho de cada posicao no array "EnemyType"
-.eqv ET_SPRITE		0	# indice do array EnemySpriteType
-.eqv ET_INIT_HP		1	# vida inicial
-.eqv ET_VEL		2	# numero de unidades que ele anda a cada salto
-.eqv ET_COINS		3	# recompensa por matar o inimigo
-
-.eqv ENEMY_SPEED 6
-
 
 .data
 
@@ -141,14 +111,14 @@ SpawnEnemy:
 # mapa
 UpdateEnemies:
 	# Verifica se esta no tempo do inimigo dar um passo
-	lw $t0, EnemyCooldown
-	beqz $t0, CooldownCheckBranch
-	addi $t0, $t0, -1
-	sw $t0, EnemyCooldown
-	jr $ra
-	CooldownCheckBranch:
-	li $t0, 15	# Intervalo de cooldown
-	sw $t0, EnemyCooldown
+#	lw $t0, EnemyCooldown
+#	beqz $t0, CooldownCheckBranch
+#	addi $t0, $t0, -1
+#	sw $t0, EnemyCooldown
+#	jr $ra
+#	CooldownCheckBranch:
+#	li $t0, 15	# Intervalo de cooldown
+#	sw $t0, EnemyCooldown
 
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
@@ -203,7 +173,7 @@ UpdateEnemies:
 		addi $sp, $sp, 28
 		
 		lw $t0, GameState
-		bne $t0, 1, UELoopExit
+		bne $t0, STATE_GAME, UELoopExit
 		
 		lw $s1, AliveEnemies
 		j UELoop
