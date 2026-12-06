@@ -118,6 +118,34 @@ MapTileAddress:
     add $v0, $t1, $t0
     jr $ra
 
+# Grava no mapa o tile certo da torre, por tipo e nivel
+# tile = TILE_TOWER + tipo * MAX_LEVEL + nivel - 1
+#   a0: endereco da torre 
+SetTowerTile:
+    addi $sp, $sp, -8
+    sw $ra, 0($sp)
+    sw $s0, 4($sp)
+
+    move $s0, $a0
+    lw $a0, T_TILEX($s0)
+    lw $a1, T_TILEY($s0)
+    jal MapTileAddress # v0 = endereco do tile
+
+    lw $t0, T_TYPE($s0)
+    lw $t1, T_LEVEL($s0)
+    mul $t0, $t0, MAX_LEVEL
+    add $t0, $t0, $t1
+    addi $t0, $t0, TILE_TOWER
+    addi $t0, $t0, -1
+    sb $t0, 0($v0)
+
+    move $a0, $s0
+
+    lw $ra, 0($sp)
+    lw $s0, 4($sp)
+    addi $sp, $sp, 8
+    jr $ra
+
 
 # v0: endereco de um slot vazio em Towers, 0 se todos estiverem ocupados
 FindFreeTowerSlot:
@@ -372,12 +400,8 @@ ActivateTower:
     li $t0, STATE_ACTIVE
     sw $t0, T_STATE($s0)
     
-    lw $a0, T_TILEX($s0)
-    lw $a1, T_TILEY($s0)
-    jal MapTileAddress
-    lw $t0, T_TYPE($s0)
-    addi $t0, $t0, TILE_TOWER # (tipo da torre) + TILE_TOWER
-    sb $t0, 0($v0) # o tile passa a ser ocupado pela torre especifica
+    move $a0, $s0
+    jal SetTowerTile # considera a torre e o nivel dela
 
     move $a0, $s0
     jal DrawTower

@@ -45,10 +45,10 @@ Path:
 # Vetor de sprites do mapa
 MapSprite: # tile indo de 3 + tipo*3 + nivel - 1
 	.word Grass, Dirt, Grass
-    .word TowerSimple1, TowerSimple2, TowerSimple3
-    .word TowerIce1,    TowerIce2,    TowerIce3
-    .word TowerRifle1,  TowerRifle2,  TowerRifle3
-    .word TowerCannon1, TowerCannon2, TowerCannon3
+    .word TowerSimple, TowerSimple2, TowerSimple3
+    .word TowerIce,    TowerIce2,    TowerIce3
+    .word TowerRifle,  TowerRifle2,  TowerRifle3
+    .word TowerCannon, TowerCannon2, TowerCannon3
 
 
 
