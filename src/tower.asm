@@ -486,6 +486,14 @@ UpgradeTower:
 
     addi $t5, $t5, 1 # sobe o nivel da torre
     sw $t5, T_LEVEL($a0)
+    addi $sp, $sp, -4
+    sw $a0, 0($sp) # a0 e o endereco da torre. DrawTower sobrescreve a0
+    jal SetTowerTile # tile do mapa passa a ser o do novo nivel
+    lw $a0, 0($sp)
+    jal DrawTower # sprite novo na torre
+    addi $sp, $sp, 4
+
+    jal DrawPlayerNow # jogador volta por cima da torre
     jal UpdateCoinsDisplay # atualiza saldo na tela
     jal UpdateTowerStatsDisplay # atualiza painel da torre
     j InputDone
