@@ -76,8 +76,22 @@ TowerStats:
     .word 40,  22,  80, 1
     .word 56,  30,  64, 1
 
+# Valores para construcao e evolucao das torres (valores provisorios)
+TowerUpgradeCosts:
+    # simples
+    .word 30, 20, 40
+    # gelo
+    .word 40, 15, 30
+    # rifle
+    .word 60, 25, 45
+    # canhao
+    .word 80, 30, 55
+
 TowerSprites:
-    .word TowerSimple, TowerIce, TowerRifle, TowerCannon
+    .word TowerSimple, TowerSimple2, TowerSimple3
+    .word TowerIce, TowerIce2, TowerIce3
+    .word TowerRifle, TowerRifle2, TowerRifle3
+    .word TowerCannon, TowerCannon2, TowerCannon3
 
 
 # MAX_TOWERS * TOWER_SIZE = 32 * 32
@@ -102,6 +116,34 @@ MapTileAddress:
     add $t0, $t0, $a0      # y * 15 + x
     la $t1, Map
     add $v0, $t1, $t0
+    jr $ra
+
+# Grava no mapa o tile certo da torre, por tipo e nivel
+# tile = TILE_TOWER + tipo * MAX_LEVEL + nivel - 1
+#   a0: endereco da torre 
+SetTowerTile:
+    addi $sp, $sp, -8
+    sw $ra, 0($sp)
+    sw $s0, 4($sp)
+
+    move $s0, $a0
+    lw $a0, T_TILEX($s0)
+    lw $a1, T_TILEY($s0)
+    jal MapTileAddress # v0 = endereco do tile
+
+    lw $t0, T_TYPE($s0)
+    lw $t1, T_LEVEL($s0)
+    mul $t0, $t0, MAX_LEVEL
+    add $t0, $t0, $t1
+    addi $t0, $t0, TILE_TOWER
+    addi $t0, $t0, -1
+    sb $t0, 0($v0)
+
+    move $a0, $s0
+
+    lw $ra, 0($sp)
+    lw $s0, 4($sp)
+    addi $sp, $sp, 8
     jr $ra
 
 
@@ -205,10 +247,20 @@ TryBuildTower:
     jal FindFreeTowerSlot
     beq $v0, $zero, TryBuildTowerFail
     move $s3, $v0
+    
+    # Custo de construir == TowerUpgradeCosts[tipo * MAX_LEVEL]
+    mul $t2, $s0, MAX_LEVEL     # $s0 == tipo da torre
+    sll $t2, $t2, 2             # * 4 bytes
+    la $t3, TowerUpgradeCosts
+    add $t3, $t3, $t2
+    lw $t3, 0($t3)              # custo
 
-    # Parte de economia quando tiver
-    # Se nao tem dinheiro, vai pro TryBuildTowerFail
-    # Se tiver vai descontar aqui
+    # Sem moeda suficiente, nao compra
+    la $t0, Coins
+    lw $t1, 0($t0) # num de moedas
+    blt $t1, $t3, TryBuildTowerFail
+    sub $t1, $t1, $t3
+    sw $t1, 0($t0)
 
     # O tile agora esta ocupado por uma torre em construcao
     li $t0, TILE_BUILDING_TOWER
@@ -230,6 +282,7 @@ TryBuildTower:
     move $a0, $s3
     jal DrawTower
     jal UpdateSelectedTower
+    jal UpdateCoinsDisplay      # atualiza saldo na tela
 
     li $v0, 1
     j TryBuildTowerEnd
@@ -319,6 +372,10 @@ DrawTower:
     beq $t2, STATE_BUILDING, DrawTowerBuilding
 
     lw $t3, T_TYPE($a0)
+    lw $t5, T_LEVEL($a0)
+    mul $t3, $t3, MAX_LEVEL
+    add $t3, $t3, $t5
+    addi $t3, $t3, -1
     sll $t3, $t3, 2       # cada endereco ocupa 4 bytes
     la $t4, TowerSprites
     add $t4, $t4, $t3
@@ -354,12 +411,8 @@ ActivateTower:
     li $t0, STATE_ACTIVE
     sw $t0, T_STATE($s0)
     
-    lw $a0, T_TILEX($s0)
-    lw $a1, T_TILEY($s0)
-    jal MapTileAddress
-    lw $t0, T_TYPE($s0)
-    addi $t0, $t0, TILE_TOWER # (tipo da torre) + TILE_TOWER
-    sb $t0, 0($v0) # o tile passa a ser ocupado pela torre especifica
+    move $a0, $s0
+    jal SetTowerTile # considera a torre e o nivel dela
 
     move $a0, $s0
     jal DrawTower
@@ -414,3 +467,43 @@ UpdateTowersEnd:
     lw $s1, 8($sp)
     addi $sp, $sp, 12
     jr $ra
+
+# Funcao para upar a torre. Se nao tem dinheiro nao upa
+#   $a0: endereco da torre
+UpgradeTower:
+    beqz $a0, InputDone # sem torre sob o jogador
+    lw $t5, T_STATE($a0) # so evolui torre pronta
+    bne $t5, STATE_ACTIVE, InputDone
+    lw $t5, T_LEVEL($a0) # nao passa do nivel maximo
+    bge $t5, MAX_LEVEL, InputDone
+
+    lw $s0, T_TYPE($a0)
+    mul $t0, $s0, MAX_LEVEL # inicio da linha do tipo (3 words por tipo)
+    lw $t1, T_LEVEL($a0)
+    add $t0, $t0, $t1 # indice certo do array de custos
+
+    la $s2, Coins
+    lw $t2, 0($s2)
+    sll $t0, $t0, 2 # indice * 4 bytes
+    la $t3, TowerUpgradeCosts
+    add $t3, $t3, $t0 # base + deslocamento
+    lw $t3, 0($t3)
+    slt $t4, $t2, $t3 # verifica se tem dinheiro suficiente
+    bnez $t4, InputDone # se nao tem dinheiro, o input nao funciona
+
+    sub $t2, $t2, $t3
+    sw $t2, 0($s2)
+
+    addi $t5, $t5, 1 # sobe o nivel da torre
+    sw $t5, T_LEVEL($a0)
+    addi $sp, $sp, -4
+    sw $a0, 0($sp) # a0 e o endereco da torre. DrawTower sobrescreve a0
+    jal SetTowerTile # tile do mapa passa a ser o do novo nivel
+    lw $a0, 0($sp)
+    jal DrawTower # sprite novo na torre
+    addi $sp, $sp, 4
+
+    jal DrawPlayerNow # jogador volta por cima da torre
+    jal UpdateCoinsDisplay # atualiza saldo na tela
+    jal UpdateTowerStatsDisplay # atualiza painel da torre
+    j InputDone
