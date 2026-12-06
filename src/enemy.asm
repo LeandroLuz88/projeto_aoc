@@ -22,6 +22,14 @@ EnemySpriteType:
 	.word EnemySprite1
 	.word EnemySprite2
 	.word EnemySprite3
+	.word EnemySprite0Damaged
+	.word EnemySprite1Damaged
+	.word EnemySprite2Damaged
+	.word EnemySprite3Damaged
+	.word EnemySprite0Frozen
+	.word EnemySprite1Frozen
+	.word EnemySprite2Frozen
+	.word EnemySprite3Frozen
 	
 	
 	
@@ -37,8 +45,7 @@ EnemySpriteType:
 
 # Inicializa o vetor de inimigos
 InitEnemies:
-	li $t0, 0
-	la $t1, Enemies
+	la $zero, Enemies
 	
 
 	jr $ra
@@ -103,12 +110,13 @@ SpawnEnemy:
 UpdateEnemies:
 	# Verifica se esta no tempo do inimigo dar um passo
 	lw $t0, EnemyCooldown
-	beqz $t0, CooldownCheckBranch
+	beqz $t0, UECooldownIsZero
 	addi $t0, $t0, -1
 	sw $t0, EnemyCooldown
 	jr $ra
-	CooldownCheckBranch:
-	li $t0, 7	# Intervalo de cooldown
+	
+	UECooldownIsZero:
+	li $t0, ENEMY_FIXED_COOLDOWN	# Intervalo de cooldown
 	sw $t0, EnemyCooldown
 
 	addi $sp, $sp, -4
@@ -204,6 +212,23 @@ UpdateEnemies:
 		sll $t6, $t6, 2
 		la $t7, EnemySpriteType
 		add $t6, $t6, $t7
+		
+		# Se o inimigo estiver no estado de dano, usa o sprite de dano
+		lbu $t0, E_DAMAGETIME($s2)
+		beqz $t0, EnemySpriteNotDamaged
+		addi $t0, $t0, -1	# Decrementa tempo de dano
+		sb $t0, E_DAMAGETIME($s2)
+		addi $t6, $t6, ENEMY_SPRITE_DAMAGED_OFFSET
+		j UERender
+		
+		EnemySpriteNotDamaged:
+		
+		# Se o inimigo estiver no estado congelado, usa o sprite de congelado
+		lbu $t0, E_SLOWTIME($s2)
+		beqz $t0, UERender
+		addi $t6, $t6, ENEMY_SPRITE_FROZEN_OFFSET
+		
+		UERender:
 		lw $a0, 0($t6)
 		li $a2, 16
 		li $a3, 16
@@ -499,6 +524,8 @@ DamageEnemy:
 
 	EnemyAlive:
 	sb $t2, E_HP($t0)
+	li $t1, DEFAULT_DAMAGE_TIME
+	sb $t1, E_DAMAGETIME($t0)
 	li $v0, 0
 	jr $ra
 

@@ -34,8 +34,11 @@ PhaseWaves:
 # - A ultima posicao deve ter valores negativos
 # | contador | tipo_inimigo |
 Wave1:
+	.word 62, 2
+	.word 62, 1
+	.word 62, 3
 	.word 62, 0
-	.word 625, 0
+	.word 200, 0
 	.word 62, 0
 	.word 62, 0
 	.word 625, 0

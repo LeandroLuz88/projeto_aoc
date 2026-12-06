@@ -25,12 +25,21 @@
 # Armazena atributos constantes de cada tipo
 # de inimigo.
 .eqv ENEMY_TYPE_SIZE	4	# Tamanho de cada posicao no array "EnemyType"
+.eqv ENEMY_TYPE_SHIFT	2
 .eqv ET_SPRITE		0	# indice do array EnemySpriteType
 .eqv ET_INIT_HP		1	# vida inicial
 .eqv ET_VEL		2	# numero de unidades que ele anda a cada salto
 .eqv ET_COINS		3	# recompensa por matar o inimigo
 
-.eqv ENEMY_SPEED 6
+# Quantidade de frames entre um passo e o seguinte de todos os inimigos
+.eqv ENEMY_FIXED_COOLDOWN 7
+
+# Deslocamentos do array EnemySpriteType
+.eqv ENEMY_SPRITE_DAMAGED_OFFSET 16	# 4 * 4
+.eqv ENEMY_SPRITE_FROZEN_OFFSET 32	# 4 * 8
+
+# Quantidade de frames padrao que um inimigo fica com sprite de dano apos ser atingido
+.eqv DEFAULT_DAMAGE_TIME 1
 
 
 
