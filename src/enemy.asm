@@ -3,7 +3,8 @@
 # Cada elemento possui ENEMY_SIZE bytes e
 # cada byte representa um atributo variavel
 # de um inimigo.
-.eqv ENEMY_SIZE		8	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
+.eqv ENEMY_SIZE		16	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
+.eqv ENEMY_SHIFT	4
 .eqv E_RESERVED	0
 .eqv E_X	1
 .eqv E_Y	2
@@ -14,7 +15,7 @@
 .eqv E_ID	7
 
 .eqv MAX_ENEMIES	10
-.eqv ENEMY_BYTES	80	# ENEMY_SIZE * MAX_ENEMIES
+.eqv ENEMY_BYTES	160	# ENEMY_SIZE * MAX_ENEMIES
 
 # Struct EnemyType:
 # Armazena atributos constantes de cada tipo
@@ -25,7 +26,7 @@
 .eqv ET_VEL		2	# numero de unidades que ele anda a cada salto
 .eqv ET_COINS		3	# recompensa por matar o inimigo
 
-
+.eqv ENEMY_SPEED 6
 
 
 .data
@@ -442,7 +443,7 @@ EraseEnemy:
 
 # Mata um determinado inimigo e organiza o array de inimigos
 #	- a0: indice do inimigo
-# OBS: Essa funcao necessita que ENEMY_SIZE seja 8
+# OBS: Essa funcao necessita que ENEMY_SIZE seja multiplo de 4
 KillEnemy:	
 	lw $t1, AliveEnemies
 	
@@ -477,19 +478,18 @@ KillEnemy:
 	KELoop:
 		addi $t3, $t3, -1
 	
-		# As seguintes operacoes necessitam que ENEMY_SIZE seja 8
-	
-		# Carrega o inimigo seguinte em duas words de 4 bytes
-		lw $t4, 8($t0)
-		lw $t2, 12($t0)
-		
-		# Armazena as duas words na posicao atual
-		sw $t4, 0($t0)
-		sw $t2, 4($t0)
+		# Copia o inimigo seguinte para a posicao atual,
+		# uma word (4 bytes) por vez (ENEMY_SIZE / 4 words)
+		li $t5, 0
+		KECopyLoop:
+			add $t6, $t0, $t5
+			lw $t4, ENEMY_SIZE($t6)
+			sw $t4, 0($t6)
+			addi $t5, $t5, 4
+		blt $t5, ENEMY_SIZE, KECopyLoop
 	
 		# Pula para a posicao seguinte
-		addi $t0, $t0, 8
-		addi $a0, $a0, 1	
+		addi $t0, $t0, ENEMY_SIZE
 	bnez $t3, KELoop
 	
 	KEBranch1:
@@ -509,7 +509,7 @@ KillEnemy:
 #	- v0: 0 se sobreviveu, 1 se morreu
 DamageEnemy:
 	la $t0, Enemies
-	sll $t1, $a0, 3
+	sll $t1, $a0, ENEMY_SHIFT
 	add $t0, $t1, $t0 # inimigo especifico no vetor
 	lbu $t2, E_HP($t0)
 	sub $t2, $t2, $a1

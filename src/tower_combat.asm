@@ -167,7 +167,7 @@ TowerAttackHit:
 
     la $t0, Enemies
     sub $a0, $s1, $t0
-    srl $a0, $a0, 3             # indice = (endereco - Enemies) / 8
+    srl $a0, $a0, ENEMY_SHIFT  # indice = (endereco - Enemies) / ENEMY_SIZE
     lw $a1, STAT_DAMAGE($s2)
     jal DamageEnemy
     beq $v0, $zero, TowerAttackCooldown
@@ -214,7 +214,7 @@ CannonBlast:
 CannonBlastLoop:
     bltz $s1, CannonBlastEnd
     la $t2, Enemies
-    sll $t0, $s1, 3             # indice * 8
+    sll $t0, $s1, ENEMY_SHIFT   # indice * ENEMY_SIZE
     add $t2, $t2, $t0
 
     lbu $t0, E_X($t2)
