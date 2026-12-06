@@ -333,6 +333,10 @@ DrawTower:
     beq $t2, STATE_BUILDING, DrawTowerBuilding
 
     lw $t3, T_TYPE($a0)
+    lw $t5, T_LEVEL($a0)
+    mul $t3, $t3, MAX_LEVEL
+    add $t3, $t3, $t5
+    addi $t3, $t3, -1
     sll $t3, $t3, 2       # cada endereco ocupa 4 bytes
     la $t4, TowerSprites
     add $t4, $t4, $t3
