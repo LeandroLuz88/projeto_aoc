@@ -88,7 +88,10 @@ TowerUpgradeCosts:
     .word 30, 55
 
 TowerSprites:
-    .word TowerSimple, TowerIce, TowerRifle, TowerCannon
+    .word TowerSimple, TowerSimple2, TowerSimple3
+    .word TowerIce, TowerIce2, TowerIce3
+    .word TowerRifle, TowerRifle2, TowerRifle3
+    .word TowerCannon, TowerCannon2, TowerCannon3
 
 
 # MAX_TOWERS * TOWER_SIZE = 32 * 32
