@@ -76,16 +76,16 @@ TowerStats:
     .word 40,  22,  80, 1
     .word 56,  30,  64, 1
 
-# Valores para evolucao das torres (valores provisorios)
+# Valores para construcao e evolucao das torres (valores provisorios)
 TowerUpgradeCosts:
     # simples
-    .word 20, 40
+    .word 30, 20, 40
     # gelo
-    .word 15, 30
+    .word 40, 15, 30
     # rifle
-    .word 25, 45
+    .word 60, 25, 45
     # canhao
-    .word 30, 55
+    .word 80, 30, 55
 
 TowerSprites:
     .word TowerSimple, TowerSimple2, TowerSimple3
@@ -247,10 +247,20 @@ TryBuildTower:
     jal FindFreeTowerSlot
     beq $v0, $zero, TryBuildTowerFail
     move $s3, $v0
+    
+    # Custo de construir == TowerUpgradeCosts[tipo * MAX_LEVEL]
+    mul $t2, $s0, MAX_LEVEL     # $s0 == tipo da torre
+    sll $t2, $t2, 2             # * 4 bytes
+    la $t3, TowerUpgradeCosts
+    add $t3, $t3, $t2
+    lw $t3, 0($t3)              # custo
 
-    # Parte de economia quando tiver
-    # Se nao tem dinheiro, vai pro TryBuildTowerFail
-    # Se tiver vai descontar aqui
+    # Sem moeda suficiente, nao compra
+    la $t0, Coins
+    lw $t1, 0($t0) # num de moedas
+    blt $t1, $t3, TryBuildTowerFail
+    sub $t1, $t1, $t3
+    sw $t1, 0($t0)
 
     # O tile agora esta ocupado por uma torre em construcao
     li $t0, TILE_BUILDING_TOWER
@@ -272,6 +282,7 @@ TryBuildTower:
     move $a0, $s3
     jal DrawTower
     jal UpdateSelectedTower
+    jal UpdateCoinsDisplay      # atualiza saldo na tela
 
     li $v0, 1
     j TryBuildTowerEnd
@@ -467,9 +478,8 @@ UpgradeTower:
     bge $t5, MAX_LEVEL, InputDone
 
     lw $s0, T_TYPE($a0)
-    mul $t0, $s0, 2 # nivel maximo que da pra atingir
+    mul $t0, $s0, MAX_LEVEL # inicio da linha do tipo (3 words por tipo)
     lw $t1, T_LEVEL($a0)
-    addi $t1, $t1, -1 # level comeca em 1, mas o indice em 0
     add $t0, $t0, $t1 # indice certo do array de custos
 
     la $s2, Coins
