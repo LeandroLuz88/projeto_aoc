@@ -27,6 +27,9 @@ SetTurnWave:
 	jal UpdateWaveDisplay
 	jal UpdateTurnDisplay
 	
+	# Toca som de confirmacao
+	jal PlayMenuConfirmSFX
+	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
 	jr $ra

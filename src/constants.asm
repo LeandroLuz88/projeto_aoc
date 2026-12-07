@@ -103,6 +103,9 @@
 .eqv LEFT_LIMIT		0
 .eqv RIGHT_LIMIT	224	# 14 * 16
 
+# Tempo em que o jogador fica no estado de "pulo" sobre um caminho
+.eqv PLAYER_FIXED_JUMP_TIME 5
+
 
 
 
