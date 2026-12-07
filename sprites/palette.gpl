@@ -1,5 +1,5 @@
 GIMP Palette
-Name: palette_vitoria_derrota.gpl
+Name: palette.gpl
 Columns: 0
 #
   0   0   0 Untitled
@@ -74,3 +74,5 @@ Columns: 0
  60  15  22 Untitled
 255 160 160 Untitled
 120  20  70 Untitled
+255 205  40 Untitled
+215 130  20 Untitled
