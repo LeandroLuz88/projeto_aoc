@@ -45,8 +45,10 @@ EnemySpriteType:
 
 # Inicializa o vetor de inimigos
 InitEnemies:
-	la $zero, Enemies
-	
+	sw $zero, AliveEnemies
+	sw $zero, EnemyCooldown
+	li $t0, 1
+	sw $t0, EnemyNextID
 
 	jr $ra
 	

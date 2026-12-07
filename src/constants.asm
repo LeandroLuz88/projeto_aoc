@@ -64,6 +64,8 @@
 .eqv DEFEAT_LABEL_X	172
 .eqv DEFEAT_LABEL_Y	98
 
+.eqv INITIAL_LIFE	5
+
 
 
 

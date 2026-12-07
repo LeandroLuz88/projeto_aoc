@@ -24,12 +24,25 @@ InitMenu:
 	
 	jal PaintBackground
 	
+	# Titulo do jogo
+	li $a0, 80
+	li $a1, 32
+	jal GetBitmapUnitAddress
+	move $a1, $v0
+	la $a0, GameTitle
+	li $a2, 32
+	li $a3, 352
+	jal DrawSprite
+	
+	
+	# Texto de opcao iniciar
 	li $a0, TEXT_INICIAR_X
 	li $a1, TEXT_INICIAR_Y
 	la $a2, Text_INICIAR
 	li $a3, 0xFFFFFF
 	jal DrawText
 	
+	# Textp de opcao sair
 	li $a0, TEXT_SAIR_X
 	li $a1, TEXT_SAIR_Y
 	la $a2, Text_SAIR

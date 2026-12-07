@@ -64,6 +64,10 @@ InitGame:
 	
 	li $t0, STATE_GAME
 	sw $t0, GameState
+	
+	li $t0, INITIAL_LIFE
+	sw $t0, Life
+	lw $zero, Coins
 
 	jal InitWaves
 	jal SetTurnBuilding

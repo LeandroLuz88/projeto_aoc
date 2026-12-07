@@ -6,7 +6,11 @@
 .globl main
 
 main:
+	Menu:
+	
 	jal InitMenu
+	li $t0, STATE_MENU
+	sw $t0, GameState
 	
 	MenuLoop:
 		lw $t0, MenuEnabled
@@ -22,6 +26,7 @@ main:
 	
 	jal InitGame
 	jal InitEnemies
+	jal InitWaves
 	jal InitGameLayout
 
 	#li $a0, 0
@@ -53,6 +58,13 @@ main:
 		syscall
 	j GameLoop
 	GameLoopEnd:
+	
+	# Pausa de 2 segundos
+	li $v0, 32
+	li $a0, 2000
+	syscall
+	
+	j Menu
 	
 	j Exit
 
