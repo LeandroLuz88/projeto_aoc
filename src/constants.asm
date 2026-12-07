@@ -7,19 +7,19 @@
 # Cada elemento possui ENEMY_SIZE bytes e
 # cada byte representa um atributo variavel
 # de um inimigo.
-.eqv ENEMY_SIZE		16	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
+.eqv ENEMY_SIZE		8	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
 .eqv ENEMY_SHIFT	4
-.eqv E_X		1
-.eqv E_Y		2
-.eqv E_PATH		3
-.eqv E_HP		4
-.eqv E_TYPE		5
-.eqv E_SLOWTIME		6
-.eqv E_DAMAGETIME	7
-.eqv E_ID		8
+.eqv E_X		0
+.eqv E_Y		1
+.eqv E_PATH		2
+.eqv E_HP		3
+.eqv E_TYPE		4
+.eqv E_SLOWTIME		5
+.eqv E_DAMAGETIME	6
+.eqv E_ID		7
 
 .eqv MAX_ENEMIES	10
-.eqv ENEMY_BYTES	160	# ENEMY_SIZE * MAX_ENEMIES
+.eqv ENEMY_BYTES	80	# ENEMY_SIZE * MAX_ENEMIES
 
 # Struct EnemyType:
 # Armazena atributos constantes de cada tipo
