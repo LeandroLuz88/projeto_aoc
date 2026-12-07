@@ -8,7 +8,7 @@
 # cada byte representa um atributo variavel
 # de um inimigo.
 .eqv ENEMY_SIZE		8	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
-.eqv ENEMY_SHIFT	4
+.eqv ENEMY_SHIFT	3
 .eqv E_X		0
 .eqv E_Y		1
 .eqv E_PATH		2

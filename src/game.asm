@@ -67,7 +67,7 @@ InitGame:
 	
 	li $t0, INITIAL_LIFE
 	sw $t0, Life
-	lw $zero, Coins
+	sw $zero, Coins
 
 	jal InitWaves
 	jal SetTurnBuilding
