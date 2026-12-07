@@ -72,6 +72,7 @@
 # map.asm
 
 .eqv Y_JUMP_MAP 	15	# Valor necessario para pular 1 tile abaixo
+.eqv MAP_TOTAL_TILES	225	# Quantidade total de tiles no mapa (15 * 15)
 
 
 

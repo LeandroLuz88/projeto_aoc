@@ -68,3 +68,35 @@ GetTileType:
 	
 	jr $ra
 	
+	
+# Inicializa Map, definindo todos os tiles
+# diferentes de 0 ou 1 como 0 (grama).
+# Util para limpar torres posicionadas
+# no mapa de partidas anteriores.
+InitMap:
+	la $t0, Map
+	li $t1, 0
+
+InitMapLoop:
+	beq $t1, MAP_TOTAL_TILES, InitMapLoopEnd
+	lbu $t2, 0($t0)
+	
+	# Mantem sprite se for 0 (Dirt) ou 1 (Grass)
+	ble $t2, 1 InitMapKeep
+	sb $zero, 0($t0)
+	
+	InitMapKeep:	
+	addi $t0, $t0, 1
+	addi $t1, $t1, 1
+	j InitMapLoop
+InitMapLoopEnd:
+	jr $ra
+	
+	
+	
+	
+	
+	
+	
+	
+	

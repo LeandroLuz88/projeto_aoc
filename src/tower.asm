@@ -53,6 +53,24 @@ MapTileAddress:
     jr $ra
 
 
+# Inicializa sistema de torres
+# Marca todos os atributos T_STATE de Towers
+# como zero
+InitTowers:
+	la $t0, Towers
+	li $t1, 0
+	li $t2, MAX_TOWERS
+	li $t3, STATE_EMPTY
+InitTowersLoop:
+	beq $t1, $t2, InitTowersLoopEnd
+	sw $t3, 0($t0)
+	addi $t0, $t0, TOWER_SIZE
+	addi $t1, $t1, 1
+	j InitTowersLoop
+InitTowersLoopEnd:
+	jr $ra
+
+
 # v0: endereco de um slot vazio em Towers, 0 se todos estiverem ocupados
 FindFreeTowerSlot:
     la $t0, Towers

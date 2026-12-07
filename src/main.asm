@@ -27,6 +27,8 @@ main:
 	jal InitGame
 	jal InitEnemies
 	jal InitWaves
+	jal InitTowers
+	jal InitMap
 	jal InitGameLayout
 
 	#li $a0, 0
