@@ -38,18 +38,16 @@ Path:
 
 .align 2
 # Vetor de sprites do mapa
-MapSprite:
-	.word Grass		# 0
-	.word Dirt		# 1
-	.word Grass		# 2 (torre em construcao possui sprite de grama no fundo)
-	.word TowerSimple	# 3
-	.word TowerIce		# 4
-	.word TowerRifle	# 5
-	.word TowerCannon	# 6
-    
-    
-    
-    
+MapSprite: # tile indo de 3 + tipo*3 + nivel - 1
+	.word Grass, Dirt, Grass
+    .word TowerSimple, TowerSimple2, TowerSimple3
+    .word TowerIce,    TowerIce2,    TowerIce3
+    .word TowerRifle,  TowerRifle2,  TowerRifle3
+    .word TowerCannon, TowerCannon2, TowerCannon3
+
+
+
+
 .text
 
 # Devolve o tipo de tile em uma determinada posicao do mapa
