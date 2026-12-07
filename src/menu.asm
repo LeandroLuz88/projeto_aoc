@@ -1,22 +1,3 @@
-# Posicoes dos textos de opcoes do menu
-.eqv TEXT_INICIAR_X 220
-.eqv TEXT_INICIAR_Y 128
-.eqv TEXT_SAIR_X 220
-.eqv TEXT_SAIR_Y 140
-
-# Dados da seta de selecao
-.eqv SELECT_INITIAL_X 	205
-.eqv SELECT_INITIAL_Y 	129
-.eqv SELECT_COLOR	0xffd300
-.eqv SELECT_JUMP	12	# Unidades que o select deve pular para avancar de opcao
-
-# Opcoes do menu
-.eqv OPT_MAX	2
-.eqv OPT_INICIAR 0
-.eqv OPT_SAIR	1
-
-
-
 
 .data
 
@@ -43,12 +24,25 @@ InitMenu:
 	
 	jal PaintBackground
 	
+	# Titulo do jogo
+	li $a0, 80
+	li $a1, 32
+	jal GetBitmapUnitAddress
+	move $a1, $v0
+	la $a0, GameTitle
+	li $a2, 32
+	li $a3, 352
+	jal DrawSprite
+	
+	
+	# Texto de opcao iniciar
 	li $a0, TEXT_INICIAR_X
 	li $a1, TEXT_INICIAR_Y
 	la $a2, Text_INICIAR
 	li $a3, 0xFFFFFF
 	jal DrawText
 	
+	# Textp de opcao sair
 	li $a0, TEXT_SAIR_X
 	li $a1, TEXT_SAIR_Y
 	la $a2, Text_SAIR
@@ -93,6 +87,12 @@ ReadMenuInput:
 TreatEnter:
 	lw $t0, Selected_option
 	
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	jal PlayMenuConfirmSFX
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	
 	# Iniciar
 	li $t1, OPT_INICIAR
 	bne $t0, $t1, NotIniciar
@@ -112,6 +112,7 @@ TryMoveSelectUp:
 	addi $sp, $sp, -4
 	sw $t0, 0($sp)
 	jal EraseSelect
+	jal PlayMenuMoveSFX
 	lw $t0, 0($sp)
 	addi $sp, $sp, 4
 	
@@ -136,6 +137,7 @@ TryMoveSelectDown:
 	addi $sp, $sp, -4
 	sw $t0, 0($sp)
 	jal EraseSelect
+	jal PlayMenuMoveSFX
 	lw $t0, 0($sp)
 	addi $sp, $sp, 4
 	

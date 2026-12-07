@@ -1,15 +1,4 @@
-# Struct Wave Spawn
-# - Um spawn de um inimigo, contendo o tempo para ser gerado e o seu tipo
-# - Eh uma posicao do tipo de array "Wave*", responsavel pela organizacao de uma
-# horda/wave.
-.eqv WS_SIZE 		8	# Tamanho de uma Struct Wave Spawn/posicao de um array Wave*
-.eqv WS_COUNTER		0	# Numero de ciclos ate gerar
-.eqv WS_ENEMY_TYPE	4	# Tipo do inimigo
 
-
-
-
-.eqv NUM_WAVES 4	# Numero de hordas/waves em PhaseWaves
 
 .data
 
@@ -45,8 +34,11 @@ PhaseWaves:
 # - A ultima posicao deve ter valores negativos
 # | contador | tipo_inimigo |
 Wave1:
+	.word 62, 2
+	.word 62, 1
+	.word 62, 3
 	.word 62, 0
-	.word 625, 0
+	.word 200, 0
 	.word 62, 0
 	.word 62, 0
 	.word 625, 0

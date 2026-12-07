@@ -1,10 +1,16 @@
+.include "constants.asm"
+
 .data
 
 .text
 .globl main
 
 main:
+	Menu:
+	
 	jal InitMenu
+	li $t0, STATE_MENU
+	sw $t0, GameState
 	
 	MenuLoop:
 		lw $t0, MenuEnabled
@@ -20,6 +26,9 @@ main:
 	
 	jal InitGame
 	jal InitEnemies
+	jal InitWaves
+	jal InitTowers
+	jal InitMap
 	jal InitGameLayout
 
 	#li $a0, 0
@@ -30,7 +39,7 @@ main:
 	
 	GameLoop:
 		lw $t0, GameState
-		bne $t0, 1, GameLoopEnd
+		bne $t0, STATE_GAME, GameLoopEnd
 		
 		jal ReadInput
 		jal UpdatePlayer
@@ -52,6 +61,13 @@ main:
 	j GameLoop
 	GameLoopEnd:
 	
+	# Pausa de 2 segundos
+	li $v0, 32
+	li $a0, 2000
+	syscall
+	
+	j Menu
+	
 	j Exit
 
 
@@ -59,6 +75,7 @@ main:
 Exit:
 	li $v0, 10
 	syscall
+
 
 .include "render.asm"
 .include "sprites.asm"
@@ -71,3 +88,4 @@ Exit:
 .include "game.asm"
 .include "menu.asm"
 .include "wave.asm"
+.include "sounds.asm"

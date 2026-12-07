@@ -3,11 +3,8 @@
 # PlayerStats tem o formato de uma linha de TowerStats
 # As funcoes GetTowerStats e TowerAttack sao reaproveitadas
 
-# Atributos do jogador. (Status) * 4 e o offset do campo em PlayerStats
-# (Range, Damage, Cooldown) - Nao mudar a ordem
-.eqv PlayerRange     0
-.eqv PlayerDamage    1
-.eqv PlayerCooldown  2
+
+
 
 .data
 

@@ -1,32 +1,3 @@
-# Struct Enemy:
-# Estrutura de uma posicao no array "Enemies".
-# Cada elemento possui ENEMY_SIZE bytes e
-# cada byte representa um atributo variavel
-# de um inimigo.
-.eqv ENEMY_SIZE		8	# Tamanho de cada inimigo no array "Enemies". Recomendado ser multiplo de 4.
-.eqv E_RESERVED	0
-.eqv E_X	1
-.eqv E_Y	2
-.eqv E_PATH	3
-.eqv E_HP	4
-.eqv E_TYPE	5
-.eqv E_SLOWTIME	6
-.eqv E_ID	7
-
-.eqv MAX_ENEMIES	10
-.eqv ENEMY_BYTES	80	# ENEMY_SIZE * MAX_ENEMIES
-
-# Struct EnemyType:
-# Armazena atributos constantes de cada tipo
-# de inimigo.
-.eqv ENEMY_TYPE_SIZE	4	# Tamanho de cada posicao no array "EnemyType"
-.eqv ET_SPRITE		0	# indice do array EnemySpriteType
-.eqv ET_INIT_HP		1	# vida inicial
-.eqv ET_VEL		2	# numero de unidades que ele anda a cada salto
-.eqv ET_COINS		3	# recompensa por matar o inimigo
-
-
-
 
 .data
 
@@ -51,6 +22,14 @@ EnemySpriteType:
 	.word EnemySprite1
 	.word EnemySprite2
 	.word EnemySprite3
+	.word EnemySprite0Damaged
+	.word EnemySprite1Damaged
+	.word EnemySprite2Damaged
+	.word EnemySprite3Damaged
+	.word EnemySprite0Frozen
+	.word EnemySprite1Frozen
+	.word EnemySprite2Frozen
+	.word EnemySprite3Frozen
 	
 	
 	
@@ -66,18 +45,11 @@ EnemySpriteType:
 
 # Inicializa o vetor de inimigos
 InitEnemies:
-	li $t0, 0
-	la $t1, Enemies
-	
-	IELoop:
-	beq $t0, MAX_ENEMIES, IELoopExit
-		# Define a posição como não reservada
-		sb $zero, E_RESERVED($t1)
-		addu $t1, $t1, ENEMY_SIZE
-	addi $t0, $t0, 1
-	j IELoop
-	IELoopExit:
-	
+	sw $zero, AliveEnemies
+	sw $zero, EnemyCooldown
+	li $t0, 1
+	sw $t0, EnemyNextID
+
 	jr $ra
 	
 	
@@ -108,8 +80,6 @@ SpawnEnemy:
 	add $t3, $t3, $t4
 	
 	# Carrega os atributos do inimigo na posicao encontrada
-	li $t4, 1
-	sb $t4, E_RESERVED($t2)		# Reservado = 1
 	lbu $t4, Path
 	sb $t4, E_X($t2)
 	lbu $t4, Path+1
@@ -120,6 +90,7 @@ SpawnEnemy:
 	sb $t4, E_HP($t2)
 	sb $a0, E_TYPE($t2)
 	sb $zero, E_SLOWTIME($t2)
+	sb $zero, E_DAMAGETIME($t2)
 	lw $t4, EnemyNextID
 	sb $t4, E_ID($t2) # ID
 
@@ -141,12 +112,13 @@ SpawnEnemy:
 UpdateEnemies:
 	# Verifica se esta no tempo do inimigo dar um passo
 	lw $t0, EnemyCooldown
-	beqz $t0, CooldownCheckBranch
+	beqz $t0, UECooldownIsZero
 	addi $t0, $t0, -1
 	sw $t0, EnemyCooldown
 	jr $ra
-	CooldownCheckBranch:
-	li $t0, 15	# Intervalo de cooldown
+	
+	UECooldownIsZero:
+	li $t0, ENEMY_FIXED_COOLDOWN	# Intervalo de cooldown
 	sw $t0, EnemyCooldown
 
 	addi $sp, $sp, -4
@@ -162,11 +134,6 @@ UpdateEnemies:
 	# Loop para percorrer vetor de inimigos
 	UELoop:
 	beq $s0, $s1, UELoopExit
-		
-		# Se a posicao nao estiver reservada, pula
-		lbu $t6, 0($s2)
-		beqz $t6, UEBranch
-		
 		lbu $t8, E_PATH($s2)		# Carrega ponto do caminho
 		sll $t8, $t8, 1		# ponto * 2
 		la $t5, Path
@@ -202,7 +169,7 @@ UpdateEnemies:
 		addi $sp, $sp, 28
 		
 		lw $t0, GameState
-		bne $t0, 1, UELoopExit
+		bne $t0, STATE_GAME, UELoopExit
 		
 		lw $s1, AliveEnemies
 		j UELoop
@@ -247,6 +214,23 @@ UpdateEnemies:
 		sll $t6, $t6, 2
 		la $t7, EnemySpriteType
 		add $t6, $t6, $t7
+		
+		# Se o inimigo estiver no estado de dano, usa o sprite de dano
+		lbu $t0, E_DAMAGETIME($s2)
+		beqz $t0, EnemySpriteNotDamaged
+		addi $t0, $t0, -1	# Decrementa tempo de dano
+		sb $t0, E_DAMAGETIME($s2)
+		addi $t6, $t6, ENEMY_SPRITE_DAMAGED_OFFSET
+		j UERender
+		
+		EnemySpriteNotDamaged:
+		
+		# Se o inimigo estiver no estado congelado, usa o sprite de congelado
+		lbu $t0, E_SLOWTIME($s2)
+		beqz $t0, UERender
+		addi $t6, $t6, ENEMY_SPRITE_FROZEN_OFFSET
+		
+		UERender:
 		lw $a0, 0($t6)
 		li $a2, 16
 		li $a3, 16
@@ -290,11 +274,7 @@ EraseAllEnemies:
 	
 	# Percorre vetor de inimigos
 	EAELoop:
-	beq $s0, $s1, EAELoopExit
-		# Se a posicao estiver vazia, pule
-		lbu $t0, E_RESERVED($s2)
-		beqz $t0, EAEBranch0
-		
+	beq $s0, $s1, EAELoopExit	
 		# identifica tiles
 		lbu $s3, E_X($s2)		# X
 		lbu $s4, E_Y($s2)		# Y
@@ -353,7 +333,6 @@ EraseAllEnemies:
 		
 		jal DrawSprite
 
-		EAEBranch0:
 		addi $s2, $s2, ENEMY_SIZE
 	addi $s0, $s0, 1
 	j EAELoop
@@ -442,7 +421,7 @@ EraseEnemy:
 
 # Mata um determinado inimigo e organiza o array de inimigos
 #	- a0: indice do inimigo
-# OBS: Essa funcao necessita que ENEMY_SIZE seja 8
+# OBS: Essa funcao necessita que ENEMY_SIZE seja multiplo de 4
 KillEnemy:	
 	lw $t1, AliveEnemies
 	
@@ -477,28 +456,24 @@ KillEnemy:
 	KELoop:
 		addi $t3, $t3, -1
 	
-		# As seguintes operacoes necessitam que ENEMY_SIZE seja 8
-	
-		# Carrega o inimigo seguinte em duas words de 4 bytes
-		lw $t4, 8($t0)
-		lw $t2, 12($t0)
-		
-		# Armazena as duas words na posicao atual
-		sw $t4, 0($t0)
-		sw $t2, 4($t0)
+		# Copia o inimigo seguinte para a posicao atual,
+		# uma word (4 bytes) por vez (ENEMY_SIZE / 4 words)
+		li $t5, 0
+		KECopyLoop:
+			add $t6, $t0, $t5
+			lw $t4, ENEMY_SIZE($t6)
+			sw $t4, 0($t6)
+			addi $t5, $t5, 4
+		blt $t5, ENEMY_SIZE, KECopyLoop
 	
 		# Pula para a posicao seguinte
-		addi $t0, $t0, 8
-		addi $a0, $a0, 1	
+		addi $t0, $t0, ENEMY_SIZE
 	bnez $t3, KELoop
 	
 	KEBranch1:
 	
 	addi $t1, $t1, -1
 	sw $t1, AliveEnemies	# Decrementa inimigos vivos
-	
-	sb $zero, E_RESERVED($t0)	# Reservado = 0
-	
 	
 	jr $ra	
 
@@ -509,7 +484,7 @@ KillEnemy:
 #	- v0: 0 se sobreviveu, 1 se morreu
 DamageEnemy:
 	la $t0, Enemies
-	sll $t1, $a0, 3
+	sll $t1, $a0, ENEMY_SHIFT
 	add $t0, $t1, $t0 # inimigo especifico no vetor
 	lbu $t2, E_HP($t0)
 	sub $t2, $t2, $a1
@@ -534,6 +509,7 @@ DamageEnemy:
 	sw $t0, 16($sp)
 	
 	jal KillEnemy
+	jal PlayCoinSFX
 	
 	# Incrementa moedas
 	lw $a0, 16($sp)
@@ -551,6 +527,9 @@ DamageEnemy:
 
 	EnemyAlive:
 	sb $t2, E_HP($t0)
+	li $t1, DEFAULT_DAMAGE_TIME
+	sb $t1, E_DAMAGETIME($t0)
+	
 	li $v0, 0
 	jr $ra
 

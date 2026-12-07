@@ -1,13 +1,4 @@
 
-# Limites do mapa
-.eqv TOP_LIMIT		0
-.eqv BOTTOM_LIMIT	224	# 14 * 16
-.eqv LEFT_LIMIT		0
-.eqv RIGHT_LIMIT	224	# 14 * 16
-
-
-
-
 .data
 
 # Posicao inicial do jogador em unidades do bitmap
@@ -37,6 +28,9 @@ PlayerSprite: .word Player
 # Tower sobre a qual o jogador esta posicionado (0 se nao estiver sobre uma torre)
 SelectedTower: .word 0
 
+# Quantidade de frames em que o jogador fica com sprite de pulo
+PlayerJumpTime: .word 0
+
 .text
 
 ReadInput:
@@ -57,7 +51,7 @@ ReadInput:
 	
 	# Se esta no turno de construcao
 	lw $t0, Turn
-	bne $t0, 1, NotBuildingTurn	# TURN_BUILDING = 1
+	bne $t0, TURN_BUILDING, NotBuildingTurn
 	
 	# ENTER (\n)
 	bne $t1, 10, PlayerInputNotEnter
@@ -241,10 +235,15 @@ TeleportPlayer:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
 	
-	jal UpdateSelectedTower		# Atualiza display de torres
+	# Atualiza display de torres
+	jal UpdateSelectedTower
 	
 	lw $ra, 0($sp)
 	addi $sp, $sp, 4
+	
+	# Define estado de pulo do player
+	li $t0, PLAYER_FIXED_JUMP_TIME
+	sw $t0, PlayerJumpTime
 	
 	j InputDone
 	
@@ -280,6 +279,8 @@ StepToward:
 UpdatePlayer:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
+	
+	UPNotJumping:
 	
 	la $t0, Moving
 	lw $t1, 0($t0)
@@ -338,12 +339,25 @@ RenderPlayer:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
 	
+	# Se o jogador estiver pulando um bloco de terra/caminho
+	li $t1, 0	# 1 = forca redesenho
+	lw $t0, PlayerJumpTime
+	beqz $t0, RPJumpDone
+	addi $t0, $t0, -1
+	sw $t0, PlayerJumpTime
+	bnez $t0, RPJumpDone
+	li $t1, 1	# o pulo acabou e volta ao sprite normal
+	
+	RPJumpDone:
+	
+	bnez $t1, RPDrawBackground
+	
 	# Se a posição atual e a mesma que esta na tela, nao ha o que fazer
 	la $t0, PlayerX
 	lw $t1, 0($t0)
 	la $t0, DrawnUnitX
 	lw $t2, 0($t0)
-	bne $t1, $t2, RenderDraw
+	bne $t1, $t2, RPDrawBackground
 	
 	la $t0, PlayerY
 	lw $t1, 0($t0)
@@ -351,7 +365,7 @@ RenderPlayer:
 	lw $t2, 0($t0)
 	beq $t1, $t2, RenderDone
 	
-	RenderDraw:
+	RPDrawBackground:
 	# 1) Repinta o fundo na parte da posicao antiga que ficou descoberta
 	la $t0, DrawnUnitX
 	lw $a0, 0($t0)
@@ -364,11 +378,20 @@ RenderPlayer:
 	jal RestoreBackground
 	
 	# 2) Desenha o jogador na posicao nova, ja com o fundo por trás
+	lw $t0, PlayerJumpTime
+	beqz $t0, RPNotJumping
+	la $a2, PlayerJumping
+	j RPDrawPlayer
+  
+	RPNotJumping:
+	la $a2, Player
+	
+	RPDrawPlayer:
+
 	la $t0, PlayerX
 	lw $a0, 0($t0)
 	la $t0, PlayerY
 	lw $a1, 0($t0)
-	la $a2, Player
 	jal DrawSpriteOnBackground
 	
 	# 3) Guarda onde o jogador ficou desenhado

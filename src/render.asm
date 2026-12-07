@@ -1,55 +1,3 @@
-# Configurações de bitmap:
-#	- Unit Width:		2
-#	- Unit Height:		2
-#	- Display Width:	1024
-#	- Display Height:	512
-#	- Base address:		0x100040000 (heap)
-
-.eqv BITMAP_BASE	0x10040000	# Endereço base do bitmap
-.eqv BITMAP_END		0x100C0000	# Endereço final do bitmap: BITMAP_BASE + [4 * (1024/2) * (512/2)]
-.eqv MAP_BASE		0x10044220	# Endereço da unidade superior esquerda
-
-.eqv Y_JUMP	2048	# Valor necessario para deslocar uma unidade para baixo
-.eqv Y_SHIFT	11	# log_2 (Y_JUMP)
-
-.eqv BACKGROUND_COLOR	0x333344
-.eqv BOX_COLOR		0x57576c
-
-# Medidas da fonte de caracteres
-.eqv CHAR_WIDTH		5
-.eqv CHAR_HEIGHT	8
-
-# Posicao do display de vida
-.eqv LIFE_DISPLAY_X	405
-.eqv LIFE_DISPLAY_Y	14
-
-# Posicao do display de moedas
-.eqv COINS_DISPLAY_X	405
-.eqv COINS_DISPLAY_Y	30
-
-# Posicao do display de horda
-.eqv WAVE_DISPLAY_X	424
-.eqv WAVE_DISPLAY_Y	44
-
-# Posicao do display de turno
-.eqv TURN_DISPLAY_X	424
-.eqv TURN_DISPLAY_Y	60
-
-# Posicao do display das informacoes da arma do jogador
-.eqv PLAYER_STATS_DISPLAY_X	432
-.eqv PLAYER_STATS_DISPLAY_Y	164
-
-# Posicao do display da torre selecionada
-.eqv TOWER_STATS_DISPLAY_X	56
-.eqv TOWER_STATS_DISPLAY_Y	184
-
-# Cores dos atributos na tela
-.eqv RANGE_COLOR	0xFFF200
-.eqv DAMAGE_COLOR	0xFF7152
-.eqv COOLDOWN_COLOR	0x7DB0FF
-
-
-
 
 .data
 
@@ -630,12 +578,12 @@ UpdateTurnDisplay:
 	jal DrawRectangle
 	
 	lw $t0, GameState
-	beq $t0, 2, UTDEndGame	# STATE_VICTORY
-	beq $t0, 3, UTDEndGame	# STATE_DEFEAT
+	beq $t0, STATE_VICTORY, UTDEndGame	# STATE_VICTORY
+	beq $t0, STATE_DEFEAT, UTDEndGame	# STATE_DEFEAT
 	
 	lw $t0, Turn
 	
-	li $t1, 0	# TURN_WAVE
+	li $t1, TURN_WAVE
 	beq $t0, $t1, UTDWave
 	la $a2, Text_CONSTRUCAO
 	li $a3, 0xCDCCFF	# Azul claro
@@ -697,8 +645,9 @@ UpdateTowerStatsDisplay:
 	jal DrawText
 	
 	# 1.3) Escreve VALOR
-	li $a0, 56
-	li $a1, 172
+	li $a0, TOWER_STATS_DISPLAY_X
+	li $a1, TOWER_STATS_DISPLAY_Y
+	addi $a1, $a1, -12
 	la $a2, Text_VALOR
 	li $a3, 0xFFFFFF
 	jal DrawText
@@ -732,7 +681,7 @@ UpdateTowerStatsDisplay:
 	lw $t0, SelectedTower
 	
 	# 2.1) Escreve o nome da torre
-	lw $t1, 12($t0)		# T_TYPE = 12
+	lw $t1, T_TYPE($t0)
 	sll $t1, $t1, 2
 	la $t2, TowerNames
 	add $t1, $t1, $t2
@@ -745,7 +694,7 @@ UpdateTowerStatsDisplay:
 
 	# 2.2) Escreve o nivel da torre
 	lw $t0, SelectedTower
-	lw $a0, 16($t0)		# T_LEVEL = 16
+	lw $a0, T_LEVEL($t0)
 	la $a1, StringBuffer
 	jal IntToString
 	move $a2, $a1
@@ -765,34 +714,36 @@ UpdateTowerStatsDisplay:
 	
 	
 	# 2.3) Escreve valor do alcance
-	lw $a0, 0($t0)		# STAT_RANGE = 0
+	lw $a0, STAT_RANGE($t0)
 	la $a1, StringBuffer
 	jal IntToString
 	move $a2, $a1
-	li $a0, 56
-	li $a1, 184
+	li $a0, TOWER_STATS_DISPLAY_X
+	li $a1, TOWER_STATS_DISPLAY_Y
 	li $a3, RANGE_COLOR
 	jal DrawText
 	
 	# 2.4) Escreve valor do dano
 	lw $t0, 0($sp)
-	lw $a0, 4($t0)		# STAT_DAMAGE = 4
+	lw $a0, STAT_DAMAGE($t0)
 	la $a1, StringBuffer
 	jal IntToString
 	move $a2, $a1
-	li $a0, 56
-	li $a1, 196
+	li $a0, TOWER_STATS_DISPLAY_X
+	li $a1, TOWER_STATS_DISPLAY_Y
+	addi $a1, $a1, 12
 	li $a3, DAMAGE_COLOR
 	jal DrawText
 	
 	# 2.5) Escreve valor da recarga
 	lw $t0, 0($sp)
-	lw $a0, 8($t0)		# STAT_COOLDOWN = 8
+	lw $a0, STAT_COOLDOWN($t0)
 	la $a1, StringBuffer
 	jal IntToString
 	move $a2, $a1
-	li $a0, 56
-	li $a1, 208
+	li $a0, TOWER_STATS_DISPLAY_X
+	li $a1, TOWER_STATS_DISPLAY_Y
+	addi $a1, $a1, 24
 	li $a3, COOLDOWN_COLOR
 	jal DrawText
 	
@@ -802,10 +753,10 @@ UpdateTowerStatsDisplay:
 	# 3) Escreve efeito, se tiver
 	
 	lw $t0, SelectedTower
-	lw $t0, 12($t0)		# T_TYPE = 12
+	lw $t0, T_TYPE($t0)
 	
 	# Se for de gelo, escreve o efeito
-	bne $t0, 1, SelectedTowerNotIce
+	bne $t0, TOWER_ICE, SelectedTowerNotIce
 	li $a0, 12
 	li $a1, 224
 	la $a2, Text_EFEITO_CONGELAMENTO
@@ -814,7 +765,7 @@ UpdateTowerStatsDisplay:
 	
 	SelectedTowerNotIce:
 	# Se for canhao, escreve o efeito
-	bne $t0, 3, UTSDEnd
+	bne $t0, TOWER_CANNON, UTSDEnd
 	li $a0, 12
 	li $a1, 224
 	la $a2, Text_EFEITO_DANO_EM_AREA
