@@ -732,6 +732,23 @@ UpdateTowerStatsDisplay:
 	li $a1, 156
 	li $a3, 0XFFFFFF
 	jal DrawText
+
+	# 2.2.1) Escreve o preco para evoluir a torre
+	lw $t0, SelectedTower
+	lw $t1, T_LEVEL($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UTSDCost
+	lw $t2, T_TYPE($t0)
+	mul $t2, $t2, MAX_LEVEL
+	add $t2, $t2, $t1
+	sll $t2, $t2, 2
+	lw $a2, TowerUpgradeCosts($t2)
+
+	UTSDCost:
+	li $a0, 64
+	li $a1, 156
+	jal DrawCost
+
 	
 	# Carrega stats da torre
 	lw $a0, SelectedTower
@@ -905,6 +922,53 @@ UpdatePlayerStatsDisplay:
 	la $a2, StringBuffer
 	li $a3, COOLDOWN_COLOR
 	jal DrawText
+
+	# 3) Escreve o preco para evoluir cada atributo
+	# 3.1) Preco do alcance
+	la $t0, PlayerStatLevels
+	lw $t1, 0($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UPSDCost0
+	sll $t1, $t1, 2
+	lw $a2, PlayerUpgradeCosts+-4($t1)
+
+	UPSDCost0:
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 56
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 0
+	jal DrawCost
+	
+	# 3.2) Preco do dano
+	la $t0, PlayerStatLevels
+	lw $t1, 4($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UPSDCost1
+	sll $t1, $t1, 2
+	lw $a2, PlayerUpgradeCosts+4($t1)
+
+	UPSDCost1:
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 56
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 12
+	jal DrawCost
+	
+	# 3.3) Preco da recarga
+	la $t0, PlayerStatLevels
+	lw $t1, 8($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UPSDCost2
+	sll $t1, $t1, 2
+	lw $a2, PlayerUpgradeCosts+12($t1)
+	
+	UPSDCost2:
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 56
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 24
+	jal DrawCost
+
 	
 	
 	lw $ra, 0($sp)
