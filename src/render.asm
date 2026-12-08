@@ -502,7 +502,7 @@ DrawCost:
 	move $a2, $t9
 	li $a3, COST_COLOR
 	jal DrawText
-	
+
 	lw $ra, 0($sp)
 	addi $sp, $sp, 12
 	jr $ra
@@ -957,6 +957,32 @@ InitGameLayout:
 	la $a2, Text_CANHAO
 	li $a3, 0xFFFFFF
 	jal DrawText
+
+	# 1.1.1) Preco de cada torre
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 0($t0) # simples
+	li $a0, 104
+	li $a1, 28
+	jal DrawCost
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 12($t0) # gelo
+	li $a0, 104
+	li $a1, 48
+	jal DrawCost
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 24($t0) # rifle
+	li $a0, 104
+	li $a1, 68
+	jal DrawCost
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 36($t0) # canhao
+	li $a0, 104
+	li $a1, 88
+	jal DrawCost
 	
 	# 1.2) Desenha torres
 	
