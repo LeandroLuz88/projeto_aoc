@@ -19,26 +19,6 @@ Map:	# 15x15 tiles
       .byte 0,1,1,1,1,1,1,1,1,1,1,1,1,1,1
       .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
-
-
-
-OldMap:
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    .byte 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0
-    .byte 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0
-    .byte 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0
-    .byte 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0
-    .byte 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0
-    .byte 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0
-    .byte 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0
-    .byte 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    .byte 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    .byte 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-
 # Vetor de posicoes target dos inimigos 
 # (Todos os valores são multiplicados por 16)
 Path:
@@ -54,25 +34,10 @@ Path:
       .byte 224, 208    # (14, 13)
       .byte 225, 225    # Fim
 
-OldPath:
-    .byte 0, 16	        # (0, 1)
-    .byte 176, 16   	# (11, 1)
-    .byte 176, 80   	# (11, 5)
-    .byte 128, 80   	# (8, 5)
-    .byte 128, 128  	# (8, 8)
-    .byte 192, 128 	# (12, 8)
-    .byte 192, 160  	# (12, 10)
-    .byte 64, 160    	# (4, 10)
-    .byte 64, 80     	# (4, 5)
-    .byte 16, 80    	# (1, 5)
-    .byte 16, 208	# (1, 13)
-    .byte 224, 208	# (14, 13)
-    .byte 225, 225	# Fim
-
 .align 2
 # Vetor de sprites do mapa
-MapSprite: # tile indo de 3 + tipo*3 + nivel - 1
-	.word Grass, Dirt, Grass
+MapSprite: # tile de torre indo de 3 + tipo*3 + nivel - 1
+    .word Grass, Dirt, Grass
     .word TowerSimple, TowerSimple2, TowerSimple3
     .word TowerIce,    TowerIce2,    TowerIce3
     .word TowerRifle,  TowerRifle2,  TowerRifle3

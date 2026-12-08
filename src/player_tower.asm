@@ -35,8 +35,7 @@ PlayerUpgradeCosts:
 # Comeca igual a coluna do nivel 1 de PlayerStatValues.
 PlayerStats:
       .word 40, 10, 38, 0
-OldPlayerStats:
-    .word 40, 14, 34, 0
+
 
 # Torre do jogador, no layout de Tower
 # T_LEVEL nao e usado: os niveis ficam em PlayerStatLevels.
@@ -103,6 +102,7 @@ UpgradePlayerStat:
 
     jal UpdateCoinsDisplay
     jal UpdatePlayerStatsDisplay
+    jal PlayMenuConfirmSFX
 
     li $v0, 1
     j UpgradePlayerStatEnd

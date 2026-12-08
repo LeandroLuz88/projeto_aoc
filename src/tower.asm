@@ -497,6 +497,8 @@ UpgradeTower:
     jal SetTowerTile # tile do mapa passa a ser o do novo nivel
     lw $a0, 0($sp)
     jal DrawTower # sprite novo na torre
+    jal PlayConstructionSFX # toca som de construcao
+    
     addi $sp, $sp, 4
 
     jal DrawPlayerNow # jogador volta por cima da torre

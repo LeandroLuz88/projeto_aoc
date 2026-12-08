@@ -39,7 +39,7 @@
 .eqv ENEMY_SPRITE_FROZEN_OFFSET 32	# 4 * 8
 
 # Quantidade de frames padrao que um inimigo fica com sprite de dano apos ser atingido
-.eqv DEFAULT_DAMAGE_TIME 1
+.eqv DEFAULT_DAMAGE_TIME 2
 
 
 
