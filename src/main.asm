@@ -6,6 +6,8 @@
 .globl main
 
 main:
+	jal PrintKeysManual
+	
 	Menu:
 	
 	jal InitMenu
@@ -56,9 +58,6 @@ main:
 	
 	j Menu
 	
-	j Exit
-
-
 
 Exit:
 	li $v0, 10

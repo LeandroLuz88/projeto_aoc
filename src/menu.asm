@@ -3,6 +3,8 @@
 
 Text_INICIAR: .asciiz "INICIAR"
 Text_SAIR: .asciiz "SAIR"
+Text_Line: .asciiz "\n============================================================\n"
+Text_KeysManual: .asciiz "MANUAL DE TECLAS\n\n'w', 'a', 's' e 'd': movimentar personagem\n'q': retornar ao menu\n'1', '2', '3' e '4': construir torres\n'e': evoluir torre selecionada\n't': alternar modo torre\nENTER: confirmar opção/iniciar horda\n'j': evoluir alcance da arma do jogador\n'k':evoluir dano da arma do jogador\n'l': evoluir (diminuir) tempo de recarga da arma do jogador" 
 
 Selected_option:.word 0	# Opcao do menu selecionada (0 = INICIAR, 1 = SAIR)
 Select_X:	.word SELECT_INITIAL_X
@@ -192,3 +194,25 @@ RenderSelect:
 	jr $ra
 	
 	
+PrintKeysManual:
+	la $a0, Text_Line
+	li $v0, 4
+	syscall
+
+	la $a0, Text_KeysManual
+	li $v0, 4
+	syscall
+	
+	la $a0, Text_Line
+	li $v0, 4
+	syscall
+	
+	jr $ra
+
+
+
+
+
+
+
+
