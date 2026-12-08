@@ -18,8 +18,8 @@
 .eqv E_DAMAGETIME	6
 .eqv E_ID		7
 
-.eqv MAX_ENEMIES	10
-.eqv ENEMY_BYTES	80	# ENEMY_SIZE * MAX_ENEMIES
+.eqv MAX_ENEMIES	20
+.eqv ENEMY_BYTES	160	# ENEMY_SIZE * MAX_ENEMIES
 
 # Struct EnemyType:
 # Armazena atributos constantes de cada tipo
@@ -65,7 +65,7 @@
 .eqv DEFEAT_LABEL_Y	98
 
 .eqv INITIAL_LIFE	5
-.eqv INITIAL_COINS	80
+.eqv INITIAL_COINS	100
 
 
 
@@ -270,14 +270,13 @@
 .eqv WS_ENEMY_TYPE	4	# Tipo do inimigo
 
 # Numero de hordas/waves em PhaseWaves
-.eqv NUM_WAVES 4
+.eqv NUM_WAVES 5
 
 # Conversoes de frames para segundos, considerando ~ 62 fps (16 ms para cada ciclo)
 .eqv s1_2 31	# 1/2 s
 .eqv s1 62	# 1/0.0016 = 62.5
 .eqv s2 124
 .eqv s5 312
-.eqv s10 625
 
 
 

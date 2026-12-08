@@ -10,15 +10,10 @@ EnemyNextID:	.word 1		# Prox ID livre (1...255), sem ID 0 (sem alvo identificado
 # | sprite | hp inicial | velocidade | moedas |
 .align 0
 EnemyType:
-	.byte 0, 50, 4, 4	# Zumbi comum
-	.byte 1, 120, 2, 8	# Zumbi com armadura
-	.byte 2, 25, 8, 6	# Zumbi corredor
-	.byte 3, 15, 6, 1	# Zumbi crianca
-OldEnemyType:
-	.byte 0, 30, 6, 5	# Zumbi comum
-	.byte 1, 50, 3, 10	# Zumbi com armadura
-	.byte 2, 20, 15, 8	# Zumbi corredor
-	.byte 3, 10, 8, 3	# Zumbi crianca
+	.byte 0, 60, 5, 6	# Zumbi comum
+	.byte 1, 110, 3, 8	# Zumbi com armadura
+	.byte 2, 50, 10, 7	# Zumbi corredor
+	.byte 3, 30, 8, 1	# Zumbi crianca
 
 # Array de sprites de inimigos
 .align 2
