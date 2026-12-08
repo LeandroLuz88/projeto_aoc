@@ -4,7 +4,6 @@
 # Uma linha por tipo e nivel, na ordem: simples 1-3, gelo 1-3, rifle 1-3, canhao 1-3
 # Endereco da linha = TowerStats + (tipo * MAX_LEVEL + nivel - 1) * STAT_SIZE
 # Alcance em unidades: R tiles equivale a R * 16 + 8
-# VALORES PROVISORIOS: o balanceamento e so mexer nesta tabela.
 #       alcance (tiles), dano, cadencia (frames), efeito
 TowerStats:
       # simples
@@ -15,7 +14,7 @@ TowerStats:
       .word 40,   3,  50, 4
       .word 40,   5,  40, 6
       .word 56,   8,  32, 8
-      # rifle (cobre o mapa inteiro)
+      # rifle (cobre o mapa inteiro no nivel maximo)
       .word 160, 6, 200, 0
       .word 208, 14, 180, 0
       .word 255, 18, 150, 0
@@ -24,7 +23,7 @@ TowerStats:
       .word 40,  16,  90, 1
       .word 56,  24,  75, 1
 
-# Valores para construcao e evolucao das torres (valores provisorios)
+# Valores para construcao e evolucao das torres
 TowerUpgradeCosts:
       # simples
       .word 45, 40, 60
@@ -53,7 +52,7 @@ Towers: .space 1024
 BuildingEnabled: .word 0
 
 # Ultima posicao do jogador para a qual as torres vizinhas foram redesenhadas
-LastRedrawX: .word 112
+LastRedrawX: .word 0
 LastRedrawY: .word 112
 
 
@@ -109,7 +108,7 @@ InitTowers:
 	li $t3, STATE_EMPTY
 InitTowersLoop:
 	beq $t1, $t2, InitTowersLoopEnd
-	sw $t3, 0($t0)
+	sw $t3, T_STATE($t0)
 	addi $t0, $t0, TOWER_SIZE
 	addi $t1, $t1, 1
 	j InitTowersLoop
@@ -371,7 +370,7 @@ DrawTowerPaint:
     move $a0, $t0
     move $a1, $t1
     jal DrawSpriteOnBackground
-    jal DrawPlayerNow
+    jal DrawPlayerNow	
 
 DrawTowerEnd:
     lw $ra, 0($sp)
@@ -399,7 +398,7 @@ ActivateTower:
     move $a0, $s0
     jal DrawTower
     
-    sw $zero, T_SHOTTIME($s0)	# Agora a posicao 24 de uma torre passa a ser SHOTTIME
+    sw $zero, T_SHOTTIME($s0)	# Agora a posicao 24 (antiga T_TIMER) de uma torre passa a ser SHOTTIME
 
     lw $ra, 0($sp)
     lw $s0, 4($sp)
@@ -501,7 +500,7 @@ UpgradeTower:
     
     addi $sp, $sp, 4
 
-    jal DrawPlayerNow # jogador volta por cima da torre
-    jal UpdateCoinsDisplay # atualiza saldo na tela
+    jal DrawPlayerNow 			# jogador volta por cima da torre
+    jal UpdateCoinsDisplay 		# atualiza saldo na tela
     jal UpdateTowerStatsDisplay # atualiza painel da torre
     j InputDone
