@@ -14,7 +14,6 @@ PlayerStatLevels: .word 1, 1, 1
 
 # Valor de cada atributo por nivel. Linha = atributo, coluna = nivel
 # Endereco = PlayerStatValues + (atributo * MAX_LEVEL + nivel - 1) * 4
-# Valores provisorios
 PlayerStatValues:
       .word 40, 48, 56    # alcance (unidades): 2 tiles, 2.5 tiles, 3 tiles
       .word 8, 12, 20    # dano
@@ -22,7 +21,6 @@ PlayerStatValues:
 
 # Custo para subir cada atributo de nivel
 # Endereco = PlayerUpgradeCosts + (atributo * 2 + nivel - 1) * 4
-# Os valores sao provisorios
 PlayerUpgradeCosts:
       .word 50, 90    # alcance
       .word 60, 110   # dano
