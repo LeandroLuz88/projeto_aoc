@@ -71,6 +71,7 @@ Text_VALOR:	.asciiz "VALOR"
 Text_ALCANCE:	.asciiz "ALC"
 Text_DANO:	.asciiz "DANO"
 Text_RECARGA:	.asciiz "REC"
+Text_SEM_CUSTO: .asciiz "-" # nivel maximo
 
 # Textos e tabela de ponteiros para o display de torre selecionada
 Text_TORRE_SIMPLES: .asciiz "TORRE SIMPLES"
@@ -476,7 +477,36 @@ IntToString:
 	bne $t3, $a1, ITSFill
 
 	jr $ra
-  
+
+# Escreve um preco na cor COST_COLOR
+#	a0: x
+#   a1: y
+#	a2: preco (0 = nivel maximo, escreve "-")
+DrawCost:
+	addi $sp, $sp, -12
+	sw $ra, 0($sp)
+	sw $a0, 4($sp)
+	sw $a1, 8($sp)
+
+	la $t9, Text_SEM_CUSTO
+	beqz $a2, DCDraw
+	move $a0, $a2
+	la $a1, StringBuffer
+	jal IntToString
+
+	la $t9, StringBuffer
+
+	DCDraw:
+	lw $a0, 4($sp)
+	lw $a1, 8($sp)
+	move $a2, $t9
+	li $a3, COST_COLOR
+	jal DrawText
+
+	lw $ra, 0($sp)
+	addi $sp, $sp, 12
+	jr $ra
+
 
 
 # Atualiza o display de vida de acordo com a vida atual
@@ -527,7 +557,7 @@ UpdateCoinsDisplay:
 	li $a0, COINS_DISPLAY_X
 	li $a1, COINS_DISPLAY_Y
 	la $a2, StringBuffer
-	li $a3, 0xFFFFFF
+	li $a3, COST_COLOR
 	jal DrawText
 	
 	lw $ra, 0($sp)
@@ -702,6 +732,23 @@ UpdateTowerStatsDisplay:
 	li $a1, 156
 	li $a3, 0XFFFFFF
 	jal DrawText
+
+	# 2.2.1) Escreve o preco para evoluir a torre
+	lw $t0, SelectedTower
+	lw $t1, T_LEVEL($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UTSDCost
+	lw $t2, T_TYPE($t0)
+	mul $t2, $t2, MAX_LEVEL
+	add $t2, $t2, $t1
+	sll $t2, $t2, 2
+	lw $a2, TowerUpgradeCosts($t2)
+
+	UTSDCost:
+	li $a0, 64
+	li $a1, 156
+	jal DrawCost
+
 	
 	# Carrega stats da torre
 	lw $a0, SelectedTower
@@ -875,6 +922,53 @@ UpdatePlayerStatsDisplay:
 	la $a2, StringBuffer
 	li $a3, COOLDOWN_COLOR
 	jal DrawText
+
+	# 3) Escreve o preco para evoluir cada atributo
+	# 3.1) Preco do alcance
+	la $t0, PlayerStatLevels
+	lw $t1, 0($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UPSDCost0
+	sll $t1, $t1, 2
+	lw $a2, PlayerUpgradeCosts+-4($t1)
+
+	UPSDCost0:
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 56
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 0
+	jal DrawCost
+	
+	# 3.2) Preco do dano
+	la $t0, PlayerStatLevels
+	lw $t1, 4($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UPSDCost1
+	sll $t1, $t1, 2
+	lw $a2, PlayerUpgradeCosts+4($t1)
+
+	UPSDCost1:
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 56
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 12
+	jal DrawCost
+	
+	# 3.3) Preco da recarga
+	la $t0, PlayerStatLevels
+	lw $t1, 8($t0)
+	move $a2, $zero
+	bge $t1, MAX_LEVEL, UPSDCost2
+	sll $t1, $t1, 2
+	lw $a2, PlayerUpgradeCosts+12($t1)
+
+	UPSDCost2:
+	li $a0, PLAYER_STATS_DISPLAY_X
+	addi $a0, $a0, 56
+	li $a1, PLAYER_STATS_DISPLAY_Y
+	addi $a1, $a1, 24
+	jal DrawCost
+
 	
 	
 	lw $ra, 0($sp)
@@ -927,6 +1021,32 @@ InitGameLayout:
 	la $a2, Text_CANHAO
 	li $a3, 0xFFFFFF
 	jal DrawText
+
+	# 1.1.1) Preco de cada torre
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 0($t0) # simples
+	li $a0, 104
+	li $a1, 28
+	jal DrawCost
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 12($t0) # gelo
+	li $a0, 104
+	li $a1, 48
+	jal DrawCost
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 24($t0) # rifle
+	li $a0, 104
+	li $a1, 68
+	jal DrawCost
+	
+	la $t0, TowerUpgradeCosts
+	lw $a2, 36($t0) # canhao
+	li $a0, 104
+	li $a1, 88
+	jal DrawCost
 	
 	# 1.2) Desenha torres
 	
