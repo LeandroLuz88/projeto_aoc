@@ -175,22 +175,6 @@ Wave4:
 	.word s1, 0
 	.word s1, 0
 	.word s1_2, 0
-	.word s1, 2
-	.word s1_2, 2
-	.word s1, 1
-	.word s1, 1
-	.word s1, 1
-	.word s2, 3
-	.word s1_2, 3
-	.word s1_2, 3
-	.word s1_2, 3
-	.word s1_2, 3
-	.word s1, 0
-	.word s1, 0
-	.word s1, 0
-	.word s1, 0
-	.word s1, 0
-	.word s1_2, 0
 	.word s1_2, 0
 	.word s1, 2
 	.word s1_2, 2

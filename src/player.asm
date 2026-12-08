@@ -7,11 +7,11 @@ PlayerY: .word 0
 
 # Onde o jogador esta desenhado na tela agora (comeca igual a PlayerX/Y)
 DrawnUnitX: .word 112
-DrawnUnitY: .word 112
+DrawnUnitY: .word 0
 
 # Destino do movimento do jogador (se estah parado, eh a posicao do jogador)
 TargetUnitX: .word 112
-TargetUnitY: .word 112
+TargetUnitY: .word 0
 
 # Unidades andadas por frame (16 unidades = 1 tile)
 PlayerSpeed: .word 6 # da pra deixar em 2 ou 3
