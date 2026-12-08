@@ -71,6 +71,7 @@ Text_VALOR:	.asciiz "VALOR"
 Text_ALCANCE:	.asciiz "ALC"
 Text_DANO:	.asciiz "DANO"
 Text_RECARGA:	.asciiz "REC"
+Text_SEM_CUSTO: .asciiz "-" # nivel maximo
 
 # Textos e tabela de ponteiros para o display de torre selecionada
 Text_TORRE_SIMPLES: .asciiz "TORRE SIMPLES"
@@ -476,7 +477,36 @@ IntToString:
 	bne $t3, $a1, ITSFill
 
 	jr $ra
-  
+
+# Escreve um preco na cor COST_COLOR
+#	a0: x
+#   a1: y
+#	a2: preco (0 = nivel maximo, escreve "-")
+DrawCost:
+	addi $sp, $sp, -12
+	sw $ra, 0($sp)
+	sw $a0, 4($sp)
+	sw $a1, 8($sp)
+
+	la $t9, Text_SEM_CUSTO
+	beqz $a2, DCDraw
+	move $a0, $a2
+	la $a1, StringBuffer
+	jal IntToString
+
+	la $t9, StringBuffer
+
+	DCDraw:
+	lw $a0, 4($sp)
+	lw $a1, 8($sp)
+	move $a2, $t9
+	li $a3, COST_COLOR
+	jal DrawText
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 12
+	jr $ra
+
 
 
 # Atualiza o display de vida de acordo com a vida atual
