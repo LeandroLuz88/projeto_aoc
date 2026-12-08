@@ -164,7 +164,7 @@
 .eqv TURN_DISPLAY_Y	60
 
 # Posicao do display das informacoes da arma do jogador
-.eqv PLAYER_STATS_DISPLAY_X	432
+.eqv PLAYER_STATS_DISPLAY_X	422
 .eqv PLAYER_STATS_DISPLAY_Y	164
 
 # Posicao do display da torre selecionada

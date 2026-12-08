@@ -65,9 +65,9 @@ Text_HORDA:	.asciiz "HORDA"
 
 # Textos para o display de atributos do jogador e de torre
 Text_ARMA:	.asciiz "ARMA"
-Text_STATUS:	.asciiz "STATUS"
-Text_NIVEL:	.asciiz "NIVEL"
-Text_VALOR:	.asciiz "VALOR"
+Text_STATUS:	.asciiz "STAT"
+Text_NIVEL:	.asciiz "NIV"
+Text_VALOR:	.asciiz "VAL"
 Text_ALCANCE:	.asciiz "ALC"
 Text_DANO:	.asciiz "DANO"
 Text_RECARGA:	.asciiz "REC"
@@ -842,7 +842,7 @@ UpdatePlayerStatsDisplay:
 	jal IntToString
 	
 	li $a0, PLAYER_STATS_DISPLAY_X
-	addi $a0, $a0, 38
+	addi $a0, $a0, 28
 	li $a1, PLAYER_STATS_DISPLAY_Y
 	la $a2, StringBuffer
 	li $a3, RANGE_COLOR
@@ -855,7 +855,7 @@ UpdatePlayerStatsDisplay:
 	jal IntToString
 	
 	li $a0, PLAYER_STATS_DISPLAY_X
-	addi $a0, $a0, 38
+	addi $a0, $a0, 28
 	li $a1, PLAYER_STATS_DISPLAY_Y
 	addi $a1, $a1, 12
 	la $a2, StringBuffer
@@ -869,7 +869,7 @@ UpdatePlayerStatsDisplay:
 	jal IntToString
 	
 	li $a0, PLAYER_STATS_DISPLAY_X
-	addi $a0, $a0, 38
+	addi $a0, $a0, 28
 	li $a1, PLAYER_STATS_DISPLAY_Y
 	addi $a1, $a1, 24
 	la $a2, StringBuffer
@@ -1074,14 +1074,14 @@ InitGameLayout:
 	jal DrawText
 	
 	# 4.3) Escreve NIVEL
-	li $a0, 432
+	li $a0, 422
 	li $a1, 152
 	la $a2, Text_NIVEL
 	li $a3, 0xFFFFFF
 	jal DrawText
 	
 	# 4.4) Escreve VALOR
-	li $a0, 470
+	li $a0, 450
 	li $a1, 152
 	la $a2, Text_VALOR
 	li $a3, 0xFFFFFF
