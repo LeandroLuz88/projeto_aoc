@@ -47,6 +47,10 @@ PlayerTower:
 # Sprite do jogador em modo torre
 PlayerTowerSprite: .word PlayerTowerMode
 
+# Sprite do jogador em modo torre, atirando
+PlayerTowerShotSprite: .word PlayerTowerShooting
+
+
 
 
 .text
@@ -128,6 +132,21 @@ DrawPlayerNow:
     jr $ra
 
 
+# Desenha o jogador atirando
+DrawPlayerShot:
+    addi $sp, $sp, -4
+    sw $ra, 0($sp)
+
+    lw $t0, PlayerTowerShotSprite
+    sw $t0, PlayerSprite
+    jal DrawPlayerNow
+
+    lw $ra, 0($sp)
+    addi $sp, $sp, 4
+    jr $ra
+
+
+
 # Volta ao jogador normal, sempre permitido 
 ExitPlayerTower:
     addi $sp, $sp, -4
@@ -137,6 +156,9 @@ ExitPlayerTower:
     la $t0, Player
     sw $t0, PlayerSprite
     jal DrawPlayerNow
+    
+    la $t0, PlayerTower
+    sw $zero, T_SHOTTIME($t0)
 
     lw $ra, 0($sp)
     addi $sp, $sp, 4
@@ -199,13 +221,31 @@ TogglePlayerModeEnd:
 UpdatePlayerTower:
     lw $t0, PlayerMode
     beqz $t0, UpdatePlayerTowerEnd
-
+    
     # A horda acabou: sai do modo torre (j, para ExitPlayerTower retornar ao GameLoop)
     lw $t0, BuildingEnabled
     bnez $t0, ExitPlayerTower
 
+    addi $sp, $sp, -4
+    sw $ra, 0($sp)
+  
+    # Animacao de disparo: conta o tempo e volta ao sprite normal
+    la $t1, PlayerTower
+    lw $t0, T_SHOTTIME($t1)
+    blez $t0, UPTNoShot
+    addi $t0, $t0, -1
+    sw $t0, T_SHOTTIME($t1)
+    bnez $t0, UPTNoShot
+    lw $t0, PlayerTowerSprite
+    sw $t0, PlayerSprite
+    jal DrawPlayerNow
+    UPTNoShot:
+    
     la $a0, PlayerTower
-    j TowerCombatUpdate         # conta cooldown e ataca, retorna ao GameLoop
+    jal TowerCombatUpdate         # conta cooldown e ataca, retorna ao GameLoop
+
+    lw $ra, 0($sp)
+    addi $sp, $sp, 4
 
 UpdatePlayerTowerEnd:
     jr $ra

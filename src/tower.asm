@@ -40,6 +40,10 @@ TowerSprites:
     .word TowerIce, TowerIce2, TowerIce3
     .word TowerRifle, TowerRifle2, TowerRifle3
     .word TowerCannon, TowerCannon2, TowerCannon3
+    .word TowerSimpleShooting, TowerSimpleShooting, TowerSimpleShooting
+    .word TowerIceShooting, TowerIceShooting, TowerIceShooting
+    .word TowerRifleShooting, TowerRifleShooting, TowerRifleShooting
+    .word TowerCannonShooting, TowerCannonShooting, TowerCannonShooting
 
 
 # MAX_TOWERS * TOWER_SIZE = 32 * 32
@@ -347,6 +351,15 @@ DrawTower:
     sll $t3, $t3, 2       # cada endereco ocupa 4 bytes
     la $t4, TowerSprites
     add $t4, $t4, $t3
+    
+    # Caso esteja no momento da torre atirar, usa o sprite de tiro
+    lw $t6, T_SHOTTIME($a0)
+    blez $t6, DrawTowerNormal
+    addi $t4, $t4, TOWER_SPRITE_SHOT_OFFSET
+    
+    DrawTowerNormal:
+    lw $a2, 0($t4)
+      
     lw $a2, 0($t4)
     j DrawTowerPaint
 
@@ -358,8 +371,7 @@ DrawTowerPaint:
     move $a0, $t0
     move $a1, $t1
     jal DrawSpriteOnBackground
-    li $a0, 1	# forca redesenho do jogador, para caso ele estivesse na posicao da torre em construcao
-    jal RenderPlayer
+    jal DrawPlayerNow
 
 DrawTowerEnd:
     lw $ra, 0($sp)
@@ -386,6 +398,8 @@ ActivateTower:
 
     move $a0, $s0
     jal DrawTower
+    
+    sw $zero, T_SHOTTIME($s0)	# Agora a posicao 24 de uma torre passa a ser SHOTTIME
 
     lw $ra, 0($sp)
     lw $s0, 4($sp)
@@ -409,6 +423,18 @@ UpdateTowersLoop:
     lw $t0, T_STATE($s0)
     beq $t0, STATE_BUILDING, UpdateTowerBuilding
     bne $t0, STATE_ACTIVE, UpdateTowerNext
+    
+    # Animacao de disparo: conta o tempo e, quando acaba,
+    # redesenha a torre com o sprite normal
+    lw $t0, T_SHOTTIME($s0)
+    blez $t0, UpdateTowerNoShot
+    addi $t0, $t0, -1
+    sw $t0, T_SHOTTIME($s0)
+    bnez $t0, UpdateTowerNoShot
+    move $a0, $s0
+    jal DrawTower       # o tempo acabou: volta ao sprite normal
+    UpdateTowerNoShot:
+   
     move $a0, $s0
     jal TowerCombatUpdate
     j UpdateTowerNext

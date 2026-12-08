@@ -148,9 +148,23 @@ TowerAttackFind:
     sw $t0, T_TARGET($s0)       # trava no novo alvo
 
 TowerAttackHit:
-     # SOM -----------------------------------------------------------------
     lw $a0, T_TYPE($s0)
     jal PlayTowerShotSFX
+    
+    # Desenha sprite de tiro
+    li $t0, TOWER_SHOT_TIME
+    sw $t0, T_SHOTTIME($s0)
+    
+    lw $t0, T_TYPE($s0)
+    bne $t0, TOWER_PLAYER, TAHShotTower
+    jal DrawPlayerShot          # torre do jogador
+    j TAHShotDone
+
+    TAHShotTower:    
+    move $a0, $s0
+    jal DrawTower
+
+    TAHShotDone:
     
     lw $t0, T_TYPE($s0)
     bne $t0, TOWER_ICE, TowerAttackNotIce

@@ -30,12 +30,6 @@ main:
 	jal InitTowers
 	jal InitMap
 	jal InitGameLayout
-
-	#li $a0, 0
-	#jal SpawnEnemy
-	
-	#li $s7, 100
-
 	
 	GameLoop:
 		lw $t0, GameState
@@ -45,16 +39,9 @@ main:
 		jal UpdatePlayer
 		jal UpdateTowers
 		jal UpdatePlayerTower
-		li $a0, 0
 		jal RenderPlayer
 		jal UpdateWave
 		jal UpdateEnemies
-		
-#		bnez $s7, Testbranch
-#		li $a0, 1
-#		li $s7 100
-#		jal SpawnEnemy
-#		Testbranch:
 		
 		li $v0, 32
 		li $a0, 16	# ~ 60 fps

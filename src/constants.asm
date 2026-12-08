@@ -237,6 +237,7 @@
 .eqv T_LEVEL         16
 .eqv T_COOLDOWN      20 # cooldown do tiro
 .eqv T_TIMER         24 # tempo pra construcao
+.eqv T_SHOTTIME      24  # mesmo offset de T_TIMER: so vale com STATE_ACTIVE
 .eqv T_TARGET        28 # ID inimigo que ta mirando agora, se 0 nao tem alvo
 
 # Linha de TowerStats: 4 words = 16 bytes
@@ -255,6 +256,10 @@
 .eqv BAR_ROW_SKIP   2000 # 512 unidades por linha * 4 bytes - BAR_WIDTH * 4 bytes
 .eqv BAR_FILL_COLOR   0x40A107 # verde
 .eqv BAR_EMPTY_COLOR  0x484848 # cinza escuro
+
+# Para animacao de tiro:
+.eqv TOWER_SHOT_TIME        6   # frames com o sprite de disparo (~0,1 s)
+.eqv TOWER_SPRITE_SHOT_OFFSET   48  # 12 sprites * 4 bytes
 
 
 
