@@ -16,23 +16,26 @@ PlayerStatLevels: .word 1, 1, 1
 # Endereco = PlayerStatValues + (atributo * MAX_LEVEL + nivel - 1) * 4
 # Valores provisorios
 PlayerStatValues:
-    .word 40, 48, 56    # alcance (unidades): 2 tiles, 2.5 tiles, 3 tiles
-    .word 14, 20, 28    # dano
-    .word 34, 28, 22    # cadencia (frames entre tiros)
+      .word 40, 48, 56    # alcance (unidades): 2 tiles, 2.5 tiles, 3 tiles
+      .word 8, 12, 20    # dano
+      .word 38, 32, 26    # cadencia (frames entre tiros)
 
 # Custo para subir cada atributo de nivel
 # Endereco = PlayerUpgradeCosts + (atributo * 2 + nivel - 1) * 4
 # Os valores sao provisorios
 PlayerUpgradeCosts:
-    .word 20, 40    # alcance
-    .word 25, 45    # dano
-    .word 20, 40    # recarga
+      .word 50, 90    # alcance
+      .word 60, 110   # dano
+      .word 50, 100    # recarga
+
 
 
 # Valores atuais do jogador, no formato de TowerStats:
 # alcance, dano, cadencia, efeito
 # Comeca igual a coluna do nivel 1 de PlayerStatValues.
 PlayerStats:
+      .word 40, 10, 38, 0
+OldPlayerStats:
     .word 40, 14, 34, 0
 
 # Torre do jogador, no layout de Tower

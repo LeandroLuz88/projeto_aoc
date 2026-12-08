@@ -67,7 +67,8 @@ InitGame:
 	
 	li $t0, INITIAL_LIFE
 	sw $t0, Life
-	sw $zero, Coins
+	li $t0, INITIAL_COINS
+	sw $t0, Coins
 
 	jal InitWaves
 	jal SetTurnBuilding
@@ -137,6 +138,13 @@ SetGameStateDefeat:
 	addi $sp, $sp, 4
 	jr $ra
 	
+	
+SetGameStateMenu:
+	li $t0, STATE_MENU
+	sw $t0, GameState
+	
+	jr $ra
+
 	
 # Diminui vida em 1 unidade
 DecreaseLife:

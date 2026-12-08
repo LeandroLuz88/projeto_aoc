@@ -65,6 +65,7 @@
 .eqv DEFEAT_LABEL_Y	98
 
 .eqv INITIAL_LIFE	5
+.eqv INITIAL_COINS	80
 
 
 
@@ -271,9 +272,12 @@
 # Numero de hordas/waves em PhaseWaves
 .eqv NUM_WAVES 4
 
-
-
-
+# Conversoes de frames para segundos, considerando ~ 62 fps (16 ms para cada ciclo)
+.eqv s1_2 31	# 1/2 s
+.eqv s1 62	# 1/0.0016 = 62.5
+.eqv s2 124
+.eqv s5 312
+.eqv s10 625
 
 
 

@@ -7,33 +7,33 @@
 # VALORES PROVISORIOS: o balanceamento e so mexer nesta tabela.
 #       alcance (tiles), dano, cadencia (frames), efeito
 TowerStats:
-    # simples
-    .word 56,  10,  40, 0
-    .word 56,  15,  32, 0
-    .word 72,  22,  26, 0
-    # gelo (efeito = duracao da lentidao em passos de 15 frames)
-    .word 40,   3,  50, 4
-    .word 40,   5,  40, 6
-    .word 56,   8,  32, 8
-    # rifle (cobre o mapa inteiro)
-    .word 255, 25, 120, 0
-    .word 255, 38,  96, 0
-    .word 255, 50,  76, 0
-    # canhao (efeito = raio da explosao, em tiles)
-    .word 40,  15, 100, 1
-    .word 40,  22,  80, 1
-    .word 56,  30,  64, 1
+      # simples
+      .word 56,  12,  40, 0
+      .word 56,  18,  34, 0
+      .word 72,  26,  28, 0
+      # gelo (efeito = duracao da lentidao em passos de 15 frames)
+      .word 40,   3,  50, 4
+      .word 40,   5,  40, 6
+      .word 56,   8,  32, 8
+      # rifle (cobre o mapa inteiro)
+      .word 255, 12, 140, 0
+      .word 255, 18, 120, 0
+      .word 255, 28, 100, 0
+      # canhao (efeito = raio da explosao, em tiles)
+      .word 40,  28, 110, 1
+      .word 40,  40,  90, 1
+      .word 56,  55,  75, 1
 
 # Valores para construcao e evolucao das torres (valores provisorios)
 TowerUpgradeCosts:
-    # simples
-    .word 30, 20, 40
-    # gelo
-    .word 40, 15, 30
-    # rifle
-    .word 60, 25, 45
-    # canhao
-    .word 80, 30, 55
+      # simples
+      .word 50, 40, 60
+      # gelo
+      .word 60, 40, 80
+      # rifle
+      .word 100, 120, 130
+      # canhao
+      .word 100, 70, 110
 
 TowerSprites:
     .word TowerSimple, TowerSimple2, TowerSimple3

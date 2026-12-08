@@ -34,31 +34,56 @@ PhaseWaves:
 # - A ultima posicao deve ter valores negativos
 # | contador | tipo_inimigo |
 Wave1:
-	.word 62, 2
-	.word 62, 1
-	.word 62, 3
-	.word 62, 0
-	.word 200, 0
-	.word 62, 0
-	.word 62, 0
-	.word 625, 0
-	.word 62, 0
-	.word 62, 0
-	.word 62, 0
-	.word 62, 0
+	.word s1, 0
+	.word s2, 0
+	.word s1, 0
+	.word s1, 0
+	.word s5, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s5, 0
+	.word s1, 0
+	.word s1_2, 0
+	.word s1_2, 0
+	.word s1_2, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
 	.word -1, -1
 Wave2:
-	.word 62, 0
-	.word 62, 0
-	.word 62, 0
-	.word 312, 1
-	.word 312, 0
-	.word 62, 0
-	.word 62, 1
-	.word 62, 1	
-	.word 300, 0
-	.word 62, 0
-	.word 62, 1
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s2, 1
+	.word s2, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s2, 0
+	.word s1, 1
+	.word s1, 0
+	.word s5, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 0
+	.word s1, 1
+	.word s1, 1
+	.word s1, 0
+	.word s1, 0
+	.word s5, 1
 	.word -1, -1
 Wave3:
 	.word 62, 2
