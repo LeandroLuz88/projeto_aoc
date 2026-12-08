@@ -45,6 +45,7 @@ main:
 		jal UpdatePlayer
 		jal UpdateTowers
 		jal UpdatePlayerTower
+		li $a0, 0
 		jal RenderPlayer
 		jal UpdateWave
 		jal UpdateEnemies

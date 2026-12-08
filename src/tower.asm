@@ -358,6 +358,8 @@ DrawTowerPaint:
     move $a0, $t0
     move $a1, $t1
     jal DrawSpriteOnBackground
+    li $a0, 1	# forca redesenho do jogador, para caso ele estivesse na posicao da torre em construcao
+    jal RenderPlayer
 
 DrawTowerEnd:
     lw $ra, 0($sp)

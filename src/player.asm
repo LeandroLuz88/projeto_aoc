@@ -336,9 +336,12 @@ UpdatePlayer:
 	
 
 # Redesenha o jogador so quando ele muda de lugar
+#	a0: 1 = forca renderizacao, 0 = nao forca renderizacao
 RenderPlayer:
 	addi $sp, $sp, -4
 	sw $ra, 0($sp)
+	
+	bnez $a0, RPDrawBackground
 	
 	# Se o jogador estiver pulando um bloco de terra/caminho
 	li $t1, 0	# 1 = forca redesenho
