@@ -557,7 +557,7 @@ UpdateCoinsDisplay:
 	li $a0, COINS_DISPLAY_X
 	li $a1, COINS_DISPLAY_Y
 	la $a2, StringBuffer
-	li $a3, 0xFFFFFF
+	li $a3, COST_COLOR
 	jal DrawText
 	
 	lw $ra, 0($sp)
@@ -961,7 +961,7 @@ UpdatePlayerStatsDisplay:
 	bge $t1, MAX_LEVEL, UPSDCost2
 	sll $t1, $t1, 2
 	lw $a2, PlayerUpgradeCosts+12($t1)
-	
+
 	UPSDCost2:
 	li $a0, PLAYER_STATS_DISPLAY_X
 	addi $a0, $a0, 56
