@@ -71,13 +71,14 @@ SpawnEnemy:
 	
 	SEBranch1:
 	
+
 	mul $t3, $t1, ENEMY_SIZE
-	add $t2, $t2, $t3
-	addi $t1, $t1, 1
+	add $t2, $t2, $t3	# Endereco do novo inimigo
+	addi $t1, $t1, 1	# Incrementa em +1 os inimigos vivos
 	sw $t1, AliveEnemies
 	la $t3, EnemyType
 	mul $t4, $a0, ENEMY_TYPE_SIZE
-	add $t3, $t3, $t4
+	add $t3, $t3, $t4	# Tipo do inimigo
 	
 	# Carrega os atributos do inimigo na posicao encontrada
 	lbu $t4, Path
