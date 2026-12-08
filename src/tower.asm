@@ -7,39 +7,43 @@
 # VALORES PROVISORIOS: o balanceamento e so mexer nesta tabela.
 #       alcance (tiles), dano, cadencia (frames), efeito
 TowerStats:
-    # simples
-    .word 56,  10,  40, 0
-    .word 56,  15,  32, 0
-    .word 72,  22,  26, 0
-    # gelo (efeito = duracao da lentidao em passos de 15 frames)
-    .word 40,   3,  50, 4
-    .word 40,   5,  40, 6
-    .word 56,   8,  32, 8
-    # rifle (cobre o mapa inteiro)
-    .word 255, 25, 120, 0
-    .word 255, 38,  96, 0
-    .word 255, 50,  76, 0
-    # canhao (efeito = raio da explosao, em tiles)
-    .word 40,  15, 100, 1
-    .word 40,  22,  80, 1
-    .word 56,  30,  64, 1
+      # simples
+      .word 56,  8,  40, 0
+      .word 56,  14,  34, 0
+      .word 72,  22,  28, 0
+      # gelo (efeito = duracao da lentidao em passos de 15 frames)
+      .word 40,   3,  50, 4
+      .word 40,   5,  40, 6
+      .word 56,   8,  32, 8
+      # rifle (cobre o mapa inteiro)
+      .word 160, 6, 200, 0
+      .word 208, 14, 180, 0
+      .word 255, 18, 150, 0
+      # canhao (efeito = raio da explosao, em tiles)
+      .word 40,  12, 110, 1
+      .word 40,  16,  90, 1
+      .word 56,  24,  75, 1
 
 # Valores para construcao e evolucao das torres (valores provisorios)
 TowerUpgradeCosts:
-    # simples
-    .word 30, 20, 40
-    # gelo
-    .word 40, 15, 30
-    # rifle
-    .word 60, 25, 45
-    # canhao
-    .word 80, 30, 55
+      # simples
+      .word 45, 40, 60
+      # gelo
+      .word 55, 40, 80
+      # rifle
+      .word 140, 130, 180
+      # canhao
+      .word 95, 70, 110
 
 TowerSprites:
     .word TowerSimple, TowerSimple2, TowerSimple3
     .word TowerIce, TowerIce2, TowerIce3
     .word TowerRifle, TowerRifle2, TowerRifle3
     .word TowerCannon, TowerCannon2, TowerCannon3
+    .word TowerSimpleShooting, TowerSimpleShooting, TowerSimpleShooting
+    .word TowerIceShooting, TowerIceShooting, TowerIceShooting
+    .word TowerRifleShooting, TowerRifleShooting, TowerRifleShooting
+    .word TowerCannonShooting, TowerCannonShooting, TowerCannonShooting
 
 
 # MAX_TOWERS * TOWER_SIZE = 32 * 32
@@ -347,6 +351,15 @@ DrawTower:
     sll $t3, $t3, 2       # cada endereco ocupa 4 bytes
     la $t4, TowerSprites
     add $t4, $t4, $t3
+    
+    # Caso esteja no momento da torre atirar, usa o sprite de tiro
+    lw $t6, T_SHOTTIME($a0)
+    blez $t6, DrawTowerNormal
+    addi $t4, $t4, TOWER_SPRITE_SHOT_OFFSET
+    
+    DrawTowerNormal:
+    lw $a2, 0($t4)
+      
     lw $a2, 0($t4)
     j DrawTowerPaint
 
@@ -358,6 +371,7 @@ DrawTowerPaint:
     move $a0, $t0
     move $a1, $t1
     jal DrawSpriteOnBackground
+    jal DrawPlayerNow
 
 DrawTowerEnd:
     lw $ra, 0($sp)
@@ -384,6 +398,8 @@ ActivateTower:
 
     move $a0, $s0
     jal DrawTower
+    
+    sw $zero, T_SHOTTIME($s0)	# Agora a posicao 24 de uma torre passa a ser SHOTTIME
 
     lw $ra, 0($sp)
     lw $s0, 4($sp)
@@ -407,6 +423,18 @@ UpdateTowersLoop:
     lw $t0, T_STATE($s0)
     beq $t0, STATE_BUILDING, UpdateTowerBuilding
     bne $t0, STATE_ACTIVE, UpdateTowerNext
+    
+    # Animacao de disparo: conta o tempo e, quando acaba,
+    # redesenha a torre com o sprite normal
+    lw $t0, T_SHOTTIME($s0)
+    blez $t0, UpdateTowerNoShot
+    addi $t0, $t0, -1
+    sw $t0, T_SHOTTIME($s0)
+    bnez $t0, UpdateTowerNoShot
+    move $a0, $s0
+    jal DrawTower       # o tempo acabou: volta ao sprite normal
+    UpdateTowerNoShot:
+   
     move $a0, $s0
     jal TowerCombatUpdate
     j UpdateTowerNext
@@ -469,6 +497,8 @@ UpgradeTower:
     jal SetTowerTile # tile do mapa passa a ser o do novo nivel
     lw $a0, 0($sp)
     jal DrawTower # sprite novo na torre
+    jal PlayConstructionSFX # toca som de construcao
+    
     addi $sp, $sp, 4
 
     jal DrawPlayerNow # jogador volta por cima da torre

@@ -3,15 +3,15 @@
 
 # Posicao inicial do jogador em unidades do bitmap
 PlayerX: .word 112
-PlayerY: .word 112
+PlayerY: .word 0
 
 # Onde o jogador esta desenhado na tela agora (comeca igual a PlayerX/Y)
 DrawnUnitX: .word 112
-DrawnUnitY: .word 112
+DrawnUnitY: .word 0
 
 # Destino do movimento do jogador (se estah parado, eh a posicao do jogador)
 TargetUnitX: .word 112
-TargetUnitY: .word 112
+TargetUnitY: .word 0
 
 # Unidades andadas por frame (16 unidades = 1 tile)
 PlayerSpeed: .word 6 # da pra deixar em 2 ou 3
@@ -58,7 +58,6 @@ ReadInput:
 	jal SetTurnWave
 	j InputDone
 
-	
 	PlayerInputNotEnter:
 	
 	NotBuildingTurn:
@@ -88,21 +87,9 @@ ReadInput:
 
 	NotUpgradePlayer:
 
-
-	# 1, 2, 3 e 4 constroem simples, gelo, rifle e canhao
-    # ASCII de '1' eh 49
-    addi $t0, $t1, -49
-    sltiu $t2, $t0, 4
-    beq $t2, $zero, NotBuild
-    move $a0, $t0
-    jal TryBuildTower
-    j InputDone
-
-	NotBuild:
-
 	# Se o player ta modo torre, ele nao anda
 	lw $t0, PlayerMode
-	bnez $t0, InputDone
+	bnez $t0, NoMove
 
 	# w
 	li $t0, 119
@@ -116,9 +103,17 @@ ReadInput:
 	# d
 	li $t0, 100
 	beq $t1, $t0, MoveRight
-	# q
+	
+	NoMove:
+	
+	# q: encerrar partida e voltar para o menu
 	li $t0, 113
-	beq $t1, $t0, Exit
+	beq $t1, $t0, ExitGame
+	
+	# 1, 2, 3 e 4 constroem simples, gelo, rifle e canhao
+	addi $t0, $t1, -49	# ASCII de '1' eh 49
+	sltiu $t2, $t0, 4
+	bnez $t2, InputBuild
 	
 	
 	InputDone:
@@ -210,12 +205,18 @@ MoveRight:
 	
 	la $t0, TargetUnitX
 	sw $t5, 0($t0)
-	j StartMove
-	
+	j StartMove	
 StartMove:
 	la $t0, Moving
 	li $t1, 1
 	sw $t1, 0($t0)
+	j InputDone
+ExitGame:
+	jal SetGameStateMenu
+	j InputDone
+InputBuild:
+	move $a0, $t0
+	jal TryBuildTower
 	j InputDone
 
 # Teletransporta o player dx unidade no eixo x e dy unidade no eixo y
@@ -384,7 +385,7 @@ RenderPlayer:
 	j RPDrawPlayer
   
 	RPNotJumping:
-	la $a2, Player
+	lw $a2, PlayerSprite
 	
 	RPDrawPlayer:
 

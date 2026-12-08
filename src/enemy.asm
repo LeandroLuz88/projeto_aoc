@@ -10,10 +10,10 @@ EnemyNextID:	.word 1		# Prox ID livre (1...255), sem ID 0 (sem alvo identificado
 # | sprite | hp inicial | velocidade | moedas |
 .align 0
 EnemyType:
-	.byte 0, 30, 6, 5	# Zumbi comum
-	.byte 1, 50, 3, 10	# Zumbi com armadura
-	.byte 2, 20, 15, 8	# Zumbi corredor
-	.byte 3, 10, 8, 3	# Zumbi crianca
+	.byte 0, 60, 5, 6	# Zumbi comum
+	.byte 1, 110, 3, 8	# Zumbi com armadura
+	.byte 2, 50, 10, 7	# Zumbi corredor
+	.byte 3, 30, 8, 1	# Zumbi crianca
 
 # Array de sprites de inimigos
 .align 2
@@ -127,35 +127,31 @@ UpdateEnemies:
 	jal EraseAllEnemies
 
 	move $s0, $zero
-	lw $s1, AliveEnemies
-	la $s2, Enemies
-	la $s3, EnemyType
+	la $s1, Enemies
 	
 	# Loop para percorrer vetor de inimigos
 	UELoop:
-	beq $s0, $s1, UELoopExit
-		lbu $t8, E_PATH($s2)		# Carrega ponto do caminho
-		sll $t8, $t8, 1		# ponto * 2
-		la $t5, Path
-		add $t8, $t8, $t5
-		lbu $s5, 0($t8)		# TargetX
-		lbu $s6, 1($t8)		# TargetY
+	lw $t0, AliveEnemies
+	beq $s0, $t0, UELoopExit
+		lbu $t0, E_PATH($s1)		# Carrega ponto do caminho
+		sll $t0, $t0, 1		# ponto * 2
+		la $t1, Path
+		add $t0, $t0, $t1
+		lbu $s2, 0($t0)		# TargetX
+		lbu $s3, 1($t0)		# TargetY
 		
 		# Verifica se chegou ao fim do caminho
 		li $t1, 225
-		bne $s5, $t1, UEBranch1
+		bne $s2, $t1, UEBranch1
 		
 		move $a0, $s0
 		
-		addi $sp, $sp, -28
+		addi $sp, $sp, -16
 		sw $s0, 0($sp)
 		sw $s1, 4($sp)
 		sw $s2, 8($sp)
 		sw $s3, 12($sp)
-		sw $s4, 16($sp)
-		sw $s5, 20($sp)
-		sw $s6, 24($sp)
-		
+
 		jal KillEnemy
 		jal DecreaseLife
 		
@@ -163,29 +159,26 @@ UpdateEnemies:
 		lw $s1, 4($sp)
 		lw $s2, 8($sp)
 		lw $s3, 12($sp)
-		lw $s4, 16($sp)
-		lw $s5, 20($sp)
-		lw $s6, 24($sp)
-		addi $sp, $sp, 28
+		addi $sp, $sp, 16
 		
 		lw $t0, GameState
 		bne $t0, STATE_GAME, UELoopExit
-		
-		lw $s1, AliveEnemies
+
 		j UELoop
 		
 		UEBranch1:
 		
-		lbu $s4, E_TYPE($s2)		# Carrega o tipo
+		lbu $s4, E_TYPE($s1)		# Carrega o tipo
 		mul $s4, $s4, ENEMY_TYPE_SIZE	# tipo especifico
-		add $s4, $s4, $s3
+		la $t0, EnemyType
+		add $s4, $s4, $t0
 		lbu $a2, ET_VEL($s4)		# Carrega velocidade
 		
 		# Se estiver lento, anda na metade da velocidade (minimo 1)
-		lbu $t0, E_SLOWTIME($s2)
+		lbu $t0, E_SLOWTIME($s1)
 		beqz $t0, UESlowEnd
 		addi $t0, $t0, -1
-		sb $t0, E_SLOWTIME($s2)
+		sb $t0, E_SLOWTIME($s1)
 		srl $a2, $a2, 1
 		bnez $a2, UESlowEnd
 		li $a2, 1
@@ -193,64 +186,64 @@ UpdateEnemies:
 		UESlowEnd:
 
 		# 1) Avanca inimigo na direcao X
-		lbu $a0, E_X($s2)
-		move $a1, $s5
+		lbu $a0, E_X($s1)
+		move $a1, $s2
 		jal StepToward
-		sb $v0, E_X($s2)
+		sb $v0, E_X($s1)
 		
 		# 2) Avanca inimigo na direcao Y
-		lbu $a0, E_Y($s2)
-		move $a1, $s6
+		lbu $a0, E_Y($s1)
+		move $a1, $s3
 		jal StepToward
-		sb $v0, E_Y($s2)
+		sb $v0, E_Y($s1)
 			
 		# 3) Renderiza o inimigo
-		lbu $a0, E_X($s2)
-		lbu $a1, E_Y($s2)
+		lbu $a0, E_X($s1)
+		lbu $a1, E_Y($s1)
 		jal GetUnitAddress
 		move $a1, $v0
 		
-		lbu $t6, ET_SPRITE($s4)		# Carrega indice de sprite
-		sll $t6, $t6, 2
-		la $t7, EnemySpriteType
-		add $t6, $t6, $t7
+		lbu $t0, ET_SPRITE($s4)		# Carrega indice de sprite
+		sll $t0, $t0, 2
+		la $t1, EnemySpriteType
+		add $t0, $t0, $t1
 		
 		# Se o inimigo estiver no estado de dano, usa o sprite de dano
-		lbu $t0, E_DAMAGETIME($s2)
-		beqz $t0, EnemySpriteNotDamaged
-		addi $t0, $t0, -1	# Decrementa tempo de dano
-		sb $t0, E_DAMAGETIME($s2)
-		addi $t6, $t6, ENEMY_SPRITE_DAMAGED_OFFSET
+		lbu $t1, E_DAMAGETIME($s1)
+		beqz $t1, EnemySpriteNotDamaged
+		addi $t1, $t1, -1	# Decrementa tempo de dano
+		sb $t1, E_DAMAGETIME($s1)
+		addi $t0, $t0, ENEMY_SPRITE_DAMAGED_OFFSET
 		j UERender
 		
 		EnemySpriteNotDamaged:
 		
 		# Se o inimigo estiver no estado congelado, usa o sprite de congelado
-		lbu $t0, E_SLOWTIME($s2)
-		beqz $t0, UERender
-		addi $t6, $t6, ENEMY_SPRITE_FROZEN_OFFSET
+		lbu $t1, E_SLOWTIME($s1)
+		beqz $t1, UERender
+		addi $t0, $t0, ENEMY_SPRITE_FROZEN_OFFSET
 		
 		UERender:
-		lw $a0, 0($t6)
+		lw $a0, 0($t0)
 		li $a2, 16
 		li $a3, 16
 		
 		jal DrawSprite
 		
 		# 4) Se chegou ao destino, muda o destino
-		lbu $t8, E_X($s2)
-		lbu $t9, E_Y($s2)
+		lbu $t0, E_X($s1)
+		lbu $t1, E_Y($s1)
 		
-		bne $t8, $s5, UEBranch	# Pule se X != TargetX
-		bne $t9, $s6, UEBranch	# Pule se Y != TergetY
+		bne $t0, $s2, UEBranch	# Pule se X != TargetX
+		bne $t1, $s3, UEBranch	# Pule se Y != TergetY
 		
 		# Incrementa o E_PATH do inimigo
-		lbu $t6, E_PATH($s2)
-		addi $t6, $t6, 1
-		sb $t6, E_PATH($s2)
+		lbu $t0, E_PATH($s1)
+		addi $t0, $t0, 1
+		sb $t0, E_PATH($s1)
 		
 		UEBranch:
-		addi $s2, $s2, ENEMY_SIZE	# Endereco atual no vetor + ENEMY_SIZE
+		addi $s1, $s1, ENEMY_SIZE	# Endereco atual no vetor + ENEMY_SIZE
 	addi $s0, $s0, 1
 	j UELoop
 	UELoopExit:
@@ -261,7 +254,7 @@ UpdateEnemies:
 	jr $ra
 	
 
-	# Apaga todos os sprites de inimigos do mapa
+# Apaga todos os sprites de inimigos do mapa
 # substituindo-os pelo sprite de terra
 EraseAllEnemies:
 	# Push

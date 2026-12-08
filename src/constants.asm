@@ -18,8 +18,8 @@
 .eqv E_DAMAGETIME	6
 .eqv E_ID		7
 
-.eqv MAX_ENEMIES	10
-.eqv ENEMY_BYTES	80	# ENEMY_SIZE * MAX_ENEMIES
+.eqv MAX_ENEMIES	20
+.eqv ENEMY_BYTES	160	# ENEMY_SIZE * MAX_ENEMIES
 
 # Struct EnemyType:
 # Armazena atributos constantes de cada tipo
@@ -39,7 +39,7 @@
 .eqv ENEMY_SPRITE_FROZEN_OFFSET 32	# 4 * 8
 
 # Quantidade de frames padrao que um inimigo fica com sprite de dano apos ser atingido
-.eqv DEFAULT_DAMAGE_TIME 1
+.eqv DEFAULT_DAMAGE_TIME 2
 
 
 
@@ -65,6 +65,7 @@
 .eqv DEFEAT_LABEL_Y	98
 
 .eqv INITIAL_LIFE	5
+.eqv INITIAL_COINS	100
 
 
 
@@ -163,7 +164,7 @@
 .eqv TURN_DISPLAY_Y	60
 
 # Posicao do display das informacoes da arma do jogador
-.eqv PLAYER_STATS_DISPLAY_X	432
+.eqv PLAYER_STATS_DISPLAY_X	422
 .eqv PLAYER_STATS_DISPLAY_Y	164
 
 # Posicao do display da torre selecionada
@@ -236,6 +237,7 @@
 .eqv T_LEVEL         16
 .eqv T_COOLDOWN      20 # cooldown do tiro
 .eqv T_TIMER         24 # tempo pra construcao
+.eqv T_SHOTTIME      24  # mesmo offset de T_TIMER: so vale com STATE_ACTIVE
 .eqv T_TARGET        28 # ID inimigo que ta mirando agora, se 0 nao tem alvo
 
 # Linha de TowerStats: 4 words = 16 bytes
@@ -255,6 +257,10 @@
 .eqv BAR_FILL_COLOR   0x40A107 # verde
 .eqv BAR_EMPTY_COLOR  0x484848 # cinza escuro
 
+# Para animacao de tiro:
+.eqv TOWER_SHOT_TIME        6   # frames com o sprite de disparo (~0,1 s)
+.eqv TOWER_SPRITE_SHOT_OFFSET   48  # 12 sprites * 4 bytes
+
 
 
 
@@ -269,11 +275,13 @@
 .eqv WS_ENEMY_TYPE	4	# Tipo do inimigo
 
 # Numero de hordas/waves em PhaseWaves
-.eqv NUM_WAVES 4
+.eqv NUM_WAVES 5
 
-
-
-
+# Conversoes de frames para segundos, considerando ~ 62 fps (16 ms para cada ciclo)
+.eqv s1_2 31	# 1/2 s
+.eqv s1 62	# 1/0.0016 = 62.5
+.eqv s2 124
+.eqv s5 312
 
 
 
