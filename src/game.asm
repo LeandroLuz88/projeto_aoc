@@ -1,0 +1,196 @@
+
+.data
+
+Life:	.word 5	# Valor temporario de vida
+Coins:	.word 0
+Turn:	.word 0	# Turno
+GameState:	.word 0	# Variavel que indica em que estado esta o programa (STATE_MENU, STATE_GAME, STATE_VICTORY e STATE_DEFEAT)
+
+
+
+
+.text
+
+
+SetTurnWave:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	li $t0, TURN_WAVE
+	sw $t0, Turn
+	
+	# Desativa construcao
+	sw $zero, BuildingEnabled
+	
+	# Habilita atualizacao de horda
+	jal EnableWaves
+	jal UpdateWaveDisplay
+	jal UpdateTurnDisplay
+	
+	# Toca som de confirmacao
+	jal PlayMenuConfirmSFX
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+
+SetTurnBuilding:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	li $t0, TURN_BUILDING
+	sw $t0, Turn
+	
+	# Ativa construcao
+	li $t0, 1
+	sw $t0, BuildingEnabled
+
+	# Desabilita atualizacao de horda
+	jal DisableWaves
+	jal UpdateWaveDisplay
+	jal UpdateTurnDisplay
+
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+	
+# Funcao que inicializa elementos como
+# interface, mapa e jogador.
+InitGame:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	li $t0, STATE_GAME
+	sw $t0, GameState
+	
+	li $t0, INITIAL_LIFE
+	sw $t0, Life
+	li $t0, INITIAL_COINS
+	sw $t0, Coins
+
+	jal InitWaves
+	jal SetTurnBuilding
+	jal PaintBackground
+	jal DrawMap
+
+	# Desenha o jogador na posicao inicial
+	la $t0, PlayerX
+	lw $a0, 0($t0)
+	la $t0, PlayerY
+	lw $a1, 0($t0)
+	la $a2, Player
+	jal DrawSpriteOnBackground
+
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	
+	jr $ra
+
+
+SetGameStateVictory:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	li $t0, STATE_VICTORY
+	sw $t0, GameState
+	
+	# Imprime mensagem de vitoria na tela
+	li $a0, VICTORY_LABEL_X
+	li $a1, VICTORY_LABEL_Y
+	jal GetBitmapUnitAddress
+	
+	la $a0, VictoryLabel
+	move $a1, $v0
+	li $a2, 48
+	li $a3, 152
+	jal DrawSprite
+	
+	jal PlayVictorySong
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+
+
+SetGameStateDefeat:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	li $t0, STATE_DEFEAT
+	sw $t0, GameState
+	
+	# Imprime mensagem de derrota na tela
+	li $a0, DEFEAT_LABEL_X
+	li $a1, DEFEAT_LABEL_Y
+	jal GetBitmapUnitAddress
+	
+	la $a0, DefeatLabel
+	move $a1, $v0
+	li $a2, 48
+	li $a3, 168
+	jal DrawSprite
+	
+	jal PlayDefeatSong
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+	
+SetGameStateMenu:
+	li $t0, STATE_MENU
+	sw $t0, GameState
+	
+	jr $ra
+
+	
+# Diminui vida em 1 unidade
+DecreaseLife:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, Life
+	addi $t0, $t0, -1
+	sw $t0, Life
+	
+	jal UpdateLifeDisplay
+	jal PlayLifeDecreaseSFX
+	
+	# Se Life <= 0, derrota
+	lw $t0, Life
+	blez $t0, DLDefeat
+	j DLEnd
+	
+	DLDefeat:
+	jal SetGameStateDefeat
+	
+	DLEnd:
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+
+# Incrementa a quantidade de moedas
+#	a0: Quantidade de moedas a serem somadas a Coins
+IncreaseCoins:
+	addi $sp, $sp, -4
+	sw $ra, 0($sp)
+	
+	lw $t0, Coins
+	add $t0, $t0, $a0
+	sw $t0, Coins
+	
+	jal UpdateCoinsDisplay
+	
+	lw $ra, 0($sp)
+	addi $sp, $sp, 4
+	jr $ra
+	
+	
+	
+	
+	
+	
